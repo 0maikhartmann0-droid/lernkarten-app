@@ -102,9 +102,9 @@ export function SettingsView() {
         <span>
           Tippfehler tolerieren
           <small>
-            Bei Freitext und Lückentext zählt ein vertippter Buchstabe noch als richtig (ab 4
-            Zeichen). Groß-/Kleinschreibung, Leerzeichen und ae/oe/ue statt Umlauten zählen nie als
-            Fehler.
+            Bei Freitext und Lückentext zählt ein vertippter Buchstabe in längeren Wörtern (ab 6
+            Zeichen) noch als richtig; Zahlen müssen immer stimmen. Groß-/Kleinschreibung,
+            Leerzeichen und ae/oe/ue statt Umlauten zählen nie als Fehler.
           </small>
         </span>
       </label>
