@@ -22,6 +22,9 @@ interface Draft {
   tags: string;
   source: string;
   image: string;
+  chapter: string;
+  /** Eine falsche Antwort je Zeile */
+  distractors: string;
 }
 
 const FRONT_LABEL: Record<CardType, string> = {
@@ -46,6 +49,8 @@ function toDraft(card?: Card): Draft {
     tags: card?.tags.join(', ') ?? '',
     source: card?.source ?? '',
     image: card?.image ?? '',
+    chapter: card?.chapter ?? '',
+    distractors: card?.distractors?.join('\n') ?? '',
   };
 }
 
@@ -59,7 +64,10 @@ function toContent(draft: Draft): Record<string, unknown> {
       .map((t) => t.replace(/^#/, ''))
       .filter(Boolean),
   };
-  if (draft.type === 'basic' || draft.type === 'typed') content.back = draft.back;
+  if (draft.type === 'basic' || draft.type === 'typed') {
+    content.back = draft.back;
+    content.distractors = draft.distractors.split('\n');
+  }
   if (draft.type === 'mc') {
     content.choices = draft.choices;
     content.answer = draft.correct;
@@ -68,6 +76,7 @@ function toContent(draft: Draft): Record<string, unknown> {
   if (draft.explain.trim()) content.explain = draft.explain;
   if (draft.source.trim()) content.source = draft.source;
   if (draft.image) content.image = draft.image;
+  if (draft.chapter.trim()) content.chapter = draft.chapter;
   return content;
 }
 
@@ -226,6 +235,18 @@ export function CardEditor({ deckId, cardId }: { deckId: string; cardId?: string
         </label>
       )}
 
+      {(draft.type === 'basic' || draft.type === 'typed') && (
+        <label class="field wide">
+          Falsche Antworten für Multiple Choice (optional, eine je Zeile)
+          <textarea
+            rows={3}
+            value={draft.distractors}
+            placeholder="Leer lassen: Die App sucht ähnliche Antworten aus dem Deck."
+            onInput={(e) => set({ distractors: e.currentTarget.value })}
+          />
+        </label>
+      )}
+
       {draft.type === 'mc' && (
         <fieldset class="choice-editor">
           <legend>Antwortmöglichkeiten – die richtige auswählen</legend>
@@ -316,6 +337,16 @@ export function CardEditor({ deckId, cardId }: { deckId: string; cardId?: string
           />
         </label>
       </div>
+
+      <label class="field wide">
+        Kapitel (optional)
+        <input
+          type="text"
+          value={draft.chapter}
+          placeholder="z. B. HOAI"
+          onInput={(e) => set({ chapter: e.currentTarget.value })}
+        />
+      </label>
 
       <div class="field wide">
         Bild (optional)

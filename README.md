@@ -59,6 +59,10 @@ Wichtig: Decks und Lernfortschritt liegen **nur in diesem Browser auf diesem Ger
 
 **Zugmodus** (Zug-Symbol oben beim Lernen und im Quiz, oder in den Einstellungen): größere Schrift und Buttons, Bewertung im 2×2-Raster für den Daumen, und der Bildschirm bleibt an, solange gelernt wird. Unabhängig davon deckt Antippen der Karte die Antwort auf.
 
+## Lernen in 10er-Gruppen
+
+Deck → **10er-Gruppen**. Das Deck ist in Gruppen von etwa zehn Karten geteilt. Jede Gruppe läuft erst als Multiple Choice, danach tippst du dieselben Antworten ein. Falsches kommt wieder, lange Antworten bewertest du selbst. Änderungen im Einzelnen: [AENDERUNGEN.md](AENDERUNGEN.md).
+
 ## Quiz
 
 Über **Quiz** in der Kopfzeile (alle Decks, ein Fach oder ein Tag) oder den Button **Quiz** an einem Deck.
@@ -66,7 +70,7 @@ Wichtig: Decks und Lernfortschritt liegen **nur in diesem Browser auf diesem Ger
 | Modus           | Was passiert                                                                                                                  |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Gemischt        | Jede Karte in ihrer passenden Form                                                                                            |
-| Multiple Choice | MC-Karten mit gemischten Antworten; Karteikarten bekommen falsche Antworten von anderen Karten desselben Decks                |
+| Multiple Choice | MC-Karten mit gemischten Antworten; Karteikarten bekommen ähnliche falsche Antworten                                          |
 | Richtig/Falsch  | Aussagen beurteilen                                                                                                           |
 | Lückentext      | Lücken eintippen; Lücken mit Formeln werden aufgedeckt und selbst bewertet                                                    |
 | Freitext        | Antwort eintippen – Groß-/Kleinschreibung, Leerzeichen und ae/oe/ue zählen nicht, ein Tippfehler wird toleriert (abschaltbar) |

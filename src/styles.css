@@ -1532,3 +1532,34 @@ legend {
     border-left: 1px dashed var(--border);
   }
 }
+
+/* Lernen in Gruppen */
+
+.groups {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck.group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.group h2,
+.group p {
+  margin: 0;
+}
+
+.group .btn {
+  flex: none;
+}
+
+.group-chapter {
+  overflow-wrap: anywhere;
+}

@@ -50,6 +50,22 @@ Jede Karte braucht `type` und `front`. Was dazukommt, hängt vom Typ ab:
 | `explain` | Erklärung, die nach dem Aufdecken unter der Antwort steht.                                                                                                                                 |
 | `image`   | Bild als `data:image/…`-URI oder relativer Pfad (`"bilder/abb1.png"`). Bei Pfaden die Bilddateien beim Import zusammen mit der JSON-Datei auswählen – zugeordnet wird über den Dateinamen. |
 
+Zwei weitere optionale Felder steuern das Lernen:
+
+- `chapter`: Kapitelname, z. B. `"HOAI"`. Beim Lernen in 10er-Gruppen werden Kapitel nicht gemischt; die Reihenfolge ergibt sich aus der ersten Karte jedes Kapitels.
+- `distractors`: nur bei `basic` und `typed`. Liste falscher Antworten für Multiple Choice, am besten drei, in Art und Länge wie `back`. Ab zwei Einträgen nutzt die App nur diese; sonst sucht sie ähnliche Antworten aus dem Deck.
+
+```json
+{
+  "id": "c010",
+  "type": "typed",
+  "front": "Welche Norm gliedert die Kosten im Bauwesen?",
+  "back": "DIN 276",
+  "distractors": ["DIN 277", "DIN 18960", "DIN 1356"],
+  "chapter": "Kosten"
+}
+```
+
 Unbekannte Felder werden ignoriert.
 
 ## Text, Markdown und Formeln
@@ -65,9 +81,9 @@ Wichtig in JSON: Jeder Backslash muss **doppelt** geschrieben werden (`\\frac`, 
 
 Bei Lückentext darf eine Formel **in** der Lücke stehen (`{{c1::$\\mu \\cdot d$}}`), aber eine Lücke nicht mitten in einer Formel. Im Quiz lassen sich solche Lücken nicht eintippen – die Karte wird dort aufgedeckt und selbst bewertet.
 
-## Freitext im Quiz
+## Freitext (Quiz und Tipprunde)
 
-Bei `typed`-Karten und Lücken vergleicht die App tolerant: Groß-/Kleinschreibung, Leerzeichen, `**` und `_`, ein Schlusspunkt sowie ae/oe/ue/ss statt ä/ö/ü/ß spielen keine Rolle; ein Tippfehler wird ab 4 Zeichen toleriert. `back` sollte deshalb **nur die Antwort** enthalten – ein Wort, ein Formelzeichen oder eine Zahl mit Einheit, ohne Erklärung in Klammern. Erklärungen gehören in `explain`.
+Bei `typed`-Karten und Lücken vergleicht die App so: Groß-/Kleinschreibung, Leerzeichen, `**` und `_`, ein Schlusspunkt sowie ae/oe/ue/ss statt ä/ö/ü/ß spielen keine Rolle; ein Tippfehler wird ab 6 Zeichen toleriert, nie bei Ziffern, römischen Zahlen oder Einzelbuchstaben. Zahlen müssen exakt stimmen (Komma oder Punkt, `1,30` = `1,3`), samt Einheit, falls `back` eine enthält. `back` sollte deshalb **nur die Antwort** enthalten – ein Wort, ein Formelzeichen oder eine Zahl mit Einheit, ohne Erklärung in Klammern. Erklärungen gehören in `explain`.
 
 ## IDs und Re-Import
 

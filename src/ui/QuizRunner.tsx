@@ -31,9 +31,18 @@ interface Props {
   typoTolerance: boolean;
   record: (card: Card, correct: boolean) => Promise<boolean>;
   onFinish: (answers: QuizAnswer[]) => void;
+  /** Beschriftung oben, Standard: "Frage 1 von 10" */
+  title?: (index: number, total: number) => string;
+  /** Button nach der letzten Frage */
+  finishLabel?: string;
+  /** "Beenden"; Standard: Auswertung der bisherigen Antworten */
+  onQuit?: () => void;
+  selfHint?: string;
 }
 
-export function QuizRunner({ questions, seconds, typoTolerance, record, onFinish }: Props) {
+export function QuizRunner(props: Props) {
+  const { questions, seconds, typoTolerance, record, onFinish } = props;
+  const { title, finishLabel = 'Zur Auswertung', onQuit, selfHint } = props;
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<QuizAnswer[]>([]);
   const [check, setCheck] = useState<Check | null>(null);
@@ -175,11 +184,11 @@ export function QuizRunner({ questions, seconds, typoTolerance, record, onFinish
     <section class="quiz">
       <div class="study-top">
         <span class="study-title">
-          Frage {index + 1} von {questions.length}
+          {title ? title(index, questions.length) : `Frage ${index + 1} von ${questions.length}`}
         </span>
         <span class="muted">{score} richtig</span>
         <TrainToggle />
-        <button class="btn quiet" type="button" onClick={() => onFinish(answers)}>
+        <button class="btn quiet" type="button" onClick={onQuit ?? (() => onFinish(answers))}>
           Beenden
         </button>
       </div>
@@ -272,6 +281,7 @@ export function QuizRunner({ questions, seconds, typoTolerance, record, onFinish
 
       {question.kind === 'self' && !check && (
         <div class="stack">
+          {selfHint && !revealed && <p class="muted small">{selfHint}</p>}
           {revealed ? (
             <>
               <div class="card solution">
@@ -329,7 +339,7 @@ export function QuizRunner({ questions, seconds, typoTolerance, record, onFinish
               type="button"
               onClick={() => advance(check)}
             >
-              {last ? 'Zur Auswertung' : 'Weiter'}
+              {last ? finishLabel : 'Weiter'}
             </button>
           </div>
         </div>

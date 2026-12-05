@@ -54,3 +54,34 @@ describe('checkTyped', () => {
     expect(checkTyped('   ', 'Taupunkt')).toBe('falsch');
   });
 });
+
+describe('checkTyped bei Zahlen und Fachbegriffen', () => {
+  it('vergleicht Zahlen exakt', () => {
+    expect(checkTyped('1,35', '1,5')).toBe('falsch');
+    expect(checkTyped('1,36', '1,35')).toBe('falsch');
+    expect(checkTyped('1.35', '1,35')).toBe('richtig');
+    expect(checkTyped('1,30', '1,3')).toBe('richtig');
+    expect(checkTyped(',6', '0,60')).toBe('richtig');
+    expect(checkTyped('214108 €', '214.108 €')).toBe('richtig');
+    expect(checkTyped('214.408 €', '214.108 €')).toBe('falsch');
+    expect(checkTyped('2.258.250', '2.248.375')).toBe('falsch');
+  });
+
+  it('verlangt die richtige Einheit', () => {
+    expect(checkTyped('25%', '25 %')).toBe('richtig');
+    expect(checkTyped('25 Prozent', '25 %')).toBe('richtig');
+    expect(checkTyped('11 n/mm2', '11 N/mm²')).toBe('richtig');
+    expect(checkTyped('25', '25 %')).toBe('falsch');
+    expect(checkTyped('25 kN', '25 kg')).toBe('falsch');
+  });
+
+  it('wertet unterscheidende Zeichen nie als Tippfehler', () => {
+    expect(checkTyped('DIN 277', 'DIN 276')).toBe('falsch');
+    expect(checkTyped('Honorarzone II', 'Honorarzone III')).toBe('falsch');
+    expect(checkTyped('Kostengruppe A', 'Kostengruppe B')).toBe('falsch');
+    expect(checkTyped('Rd', 'Ed')).toBe('falsch');
+    expect(checkTyped('Mpb', 'MPa')).toBe('falsch');
+    expect(checkTyped('MPA', 'MPa')).toBe('richtig');
+    expect(checkTyped('Ausnutzungsgrd', 'Ausnutzungsgrad')).toBe('tippfehler');
+  });
+});

@@ -200,6 +200,8 @@ function readCard(raw: Json, label: string, errors: string[]): Omit<CardContent,
   const explain = optionalText(raw, 'explain', label, errors);
   const source = optionalText(raw, 'source', label, errors);
   const image = optionalText(raw, 'image', label, errors);
+  const chapter = optionalText(raw, 'chapter', label, errors);
+  const distractors = readDistractors(raw.distractors, label, errors);
   const tags = readTags(raw.tags, label, errors);
 
   const card: Omit<CardContent, 'id'> = {
@@ -214,6 +216,10 @@ function readCard(raw: Json, label: string, errors: string[]): Omit<CardContent,
   if (explain) card.explain = explain;
   if (source) card.source = source;
   if (image) card.image = image;
+  if (chapter) card.chapter = chapter.trim();
+  if (distractors.length > 0 && (type === 'basic' || type === 'typed')) {
+    card.distractors = distractors;
+  }
   return card;
 }
 
@@ -299,6 +305,17 @@ function optionalText(
     return undefined;
   }
   return value.trim() === '' ? undefined : value;
+}
+
+function readDistractors(raw: unknown, label: string, errors: string[]): string[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.some((t) => typeof t !== 'string')) {
+    errors.push(
+      `${label}: Feld "distractors" muss eine Liste von falschen Antworten sein (Texte).`,
+    );
+    return [];
+  }
+  return [...new Set((raw as string[]).map((t) => t.trim()).filter((t) => t !== ''))];
 }
 
 function readTags(raw: unknown, label: string, errors: string[]): string[] {

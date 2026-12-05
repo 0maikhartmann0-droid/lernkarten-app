@@ -30,6 +30,10 @@ export interface CardContent {
   tags: string[];
   source?: string;
   image?: string;
+  /** Kapitel innerhalb des Decks – teilt das Lernen in Gruppen auf */
+  chapter?: string;
+  /** Selbst gewählte falsche Antworten für Multiple Choice (bei basic und typed) */
+  distractors?: string[];
 }
 
 export interface Card extends CardContent {

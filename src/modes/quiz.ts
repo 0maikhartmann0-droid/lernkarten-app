@@ -1,6 +1,6 @@
 import type { Card } from '../db/types';
 import { clozeBack, clozeFront, parseCloze } from './cloze';
-import { normalizeAnswer } from './typed';
+import { pickDistractors } from './distractors';
 
 export type QuizMode = 'gemischt' | 'mc' | 'tf' | 'cloze' | 'typed';
 
@@ -9,7 +9,7 @@ export const QUIZ_MODES: readonly { mode: QuizMode; label: string; hint: string 
   {
     mode: 'mc',
     label: 'Multiple Choice',
-    hint: 'Auch Karteikarten – mit Antworten anderer Karten',
+    hint: 'Auch Karteikarten – mit ähnlichen falschen Antworten',
   },
   { mode: 'tf', label: 'Richtig/Falsch', hint: 'Aussagen beurteilen' },
   { mode: 'cloze', label: 'Lückentext', hint: 'Lücken eintippen' },
@@ -30,9 +30,6 @@ export type Question =
 
 /** Zufallsquelle wie Math.random – in Tests austauschbar. */
 export type Random = () => number;
-
-const MAX_DISTRACTORS = 3;
-const MIN_DISTRACTORS = 2;
 
 export function shuffle<T>(items: readonly T[], random: Random): T[] {
   const copy = [...items];
@@ -127,8 +124,6 @@ function choiceFromMc(card: Card, random: Random): Question | null {
   };
 }
 
-// Falsche Antworten sind Rückseiten anderer Karten gleichen Typs aus demselben Deck – bevorzugt
-// solche mit gemeinsamen Tags, weil sie zum selben Thema gehören und damit plausibler sind.
 function choiceFromAnswers(
   card: Card,
   deckCards: readonly Card[],
@@ -136,30 +131,14 @@ function choiceFromAnswers(
 ): Question | null {
   const correct = card.back;
   if (!correct) return null;
-  const seen = new Set([normalizeAnswer(correct)]);
-  const candidates: { text: string; shared: number; tiebreak: number }[] = [];
-  for (const other of deckCards) {
-    if (other.key === card.key || other.type !== card.type || !other.back) continue;
-    const normalized = normalizeAnswer(other.back);
-    if (seen.has(normalized)) continue;
-    seen.add(normalized);
-    candidates.push({
-      text: other.back,
-      shared: other.tags.filter((t) => card.tags.includes(t)).length,
-      tiebreak: random(),
-    });
-  }
-  if (candidates.length < MIN_DISTRACTORS) return null;
-  const distractors = candidates
-    .sort((a, b) => b.shared - a.shared || a.tiebreak - b.tiebreak)
-    .slice(0, MAX_DISTRACTORS)
-    .map((c) => c.text);
+  const distractors = pickDistractors(card, correct, deckCards, random);
+  if (distractors.length === 0) return null;
   const options = shuffle([correct, ...distractors], random);
   return { kind: 'choice', card, prompt: card.front, options, correct: options.indexOf(correct) };
 }
 
 // Lücken mit Formeln lassen sich nicht sinnvoll eintippen – solche Karten werden selbst bewertet.
-function clozeQuestion(card: Card): Question {
+export function clozeQuestion(card: Card): Question {
   const segments = parseCloze(card.front);
   const gaps: Gap[] = [];
   let prompt = '';

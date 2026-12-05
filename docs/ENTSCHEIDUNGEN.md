@@ -49,10 +49,10 @@ Im Lernmodus werden alle fünf Kartentypen als Karteikarte gelernt (Frage → au
 - **Quiz und Lernplanung:** Falsch → „Nochmal“ (die Karte kommt heute beim Lernen wieder). Richtig → „Gut“, aber nur bei neuen oder heute fälligen Karten. Richtige Antworten auf nicht fällige Karten ändern nichts und werden nicht protokolliert – sonst würde jedes Quiz zwischendurch die Abstände aufblähen und die Trefferquote in der Statistik verwässern.
 - **Neue Karten aus dem Quiz** zählen gegen das Tageslimit für neue Karten, weil sie danach im Lernplan stehen.
 - **Gespeichert wird beim Weiterschalten,** nicht erst am Ende. Wer ein Quiz mittendrin beendet, verliert nur die offene Frage. So bleibt außerdem Zeit für „Doch richtig“.
-- **Multiple Choice aus Karteikarten:** Falsche Antworten sind Rückseiten anderer Karten **gleichen Typs aus demselben Deck**, bevorzugt mit gemeinsamen Tags (gleiches Thema = plausibler). Gemischt mit kurzen Freitext-Antworten würde die lange richtige Antwort sofort auffallen. Unter zwei falschen Antworten wird die Karte im gemischten Modus selbst bewertet und im MC-Modus ausgelassen.
+- **Multiple Choice aus Karteikarten:** Zuerst zählen die `distractors` der Karte. Sonst kommen falsche Antworten aus dem Deck, aber nur solche gleicher Art (Zahl mit gleicher Einheit, Abkürzung, Begriff, ähnlich langer Satz), die ähnlichsten zuerst. Zahlen und Kennungen werden um Nachbarwerte ergänzt. Unter zwei falschen Antworten wird die Karte im gemischten Modus selbst bewertet und im MC-Modus ausgelassen.
 - **MC-Antworten werden gemischt,** auch bei Karten vom Typ `mc`: Man soll den Inhalt lernen, nicht die Position.
 - **Lückentext:** Alle Lücken einer Karte werden zusammen abgefragt, jede in einem eigenen Feld. Richtig ist die Karte nur, wenn alle Lücken stimmen. Lücken mit Formeln (`$` oder `\`) lassen sich nicht sinnvoll eintippen; solche Karten werden aufgedeckt und selbst bewertet.
-- **Freitext-Toleranz:** Groß-/Kleinschreibung, Leerzeichen, Markdown-Zeichen, ein Schlusspunkt sowie ae/oe/ue/ss statt ä/ö/ü/ß zählen nie als Fehler. Dazu wird ein Tippfehler (Levenshtein-Abstand 1) toleriert, aber erst ab 4 Zeichen – bei „dB“ wäre jeder Fehler ein anderes Wort. In den Einstellungen abschaltbar. Nach einer falschen Freitext-Antwort gibt es „Doch richtig“ für Fälle, die die Toleranz nicht erkennt (Synonyme).
+- **Freitext-Toleranz:** Groß-/Kleinschreibung, Leerzeichen, Markdown-Zeichen, ein Schlusspunkt sowie ae/oe/ue/ss statt ä/ö/ü/ß zählen nie als Fehler. Dazu wird ein Tippfehler (Levenshtein-Abstand 1) toleriert, aber erst ab 6 Zeichen und nie bei Ziffern, römischen Zahlen oder Einzelbuchstaben. Zahlen müssen exakt stimmen; `,6` gilt als 0,6. In den Einstellungen abschaltbar. Nach einer falschen Freitext-Antwort gibt es „Doch richtig“ für Fälle, die die Toleranz nicht erkennt (Synonyme).
 - **Zeitmodus** gilt pro Frage; läuft die Zeit ab, ist die Frage falsch. Zeit für die ganze Runde wäre im Zug unpraktisch, weil man öfter unterbrochen wird.
 - **Richtig/Falsch-Fragen werden nicht aus anderen Karten erzeugt** (z. B. „Antwort X gehört zu Frage Y“) – das ergibt zu oft holprige oder irreführende Aussagen.
 
@@ -89,3 +89,11 @@ Im Lernmodus werden alle fünf Kartentypen als Karteikarte gelernt (Frage → au
 - **Lighthouse-PWA-Check:** Lighthouse hat die PWA-Kategorie in Version 12 entfernt; ein „grüner PWA-Check“ lässt sich dort nicht mehr ablesen. Stattdessen prüft `npm run test:e2e` das, worauf es ankommt: Service Worker aktiv, Neuladen ohne Netz funktioniert, Lernfortschritt bleibt erhalten. Installierbarkeit zeigt Chrome unter DevTools → Application → Manifest.
 - **Git-Repository** öffentlich auf GitHub (seit 16.10.2026), damit GitHub Pages kostenlos nutzbar ist. Enthalten sind nur Code, Doku und das Beispieldeck – keine eigenen Decks oder Lernstände.
 - **Projektordner** `C:\KI-Bot\lernkarten-app` statt im OneDrive-Ordner der Technikerschule: `node_modules` (zehntausende Dateien) gehört nicht in die Cloud-Synchronisation.
+
+## Lernen in Gruppen
+
+- **Gruppengröße** etwa 10, höchstens 12; kein winziger Rest. Kapitel werden nicht gemischt.
+- **Kein eigener Speicherstand:** Der Status einer Gruppe ergibt sich aus den Lernständen der Karten. Wer mittendrin aufhört, beginnt die Gruppe wieder bei der Auswahl.
+- **Für die Lernplanung zählt das Eintippen** (bei Karten ohne Tipprunde die Auswahl). Richtiges Wiedererkennen allein gilt nicht als gelernt.
+- **Lange Antworten** werden nicht wörtlich getippt, sondern selbst bewertet.
+- **Tageslimit:** Eine Gruppe wird immer vollständig gelernt, auch über das Limit für neue Karten hinaus.

@@ -1,0 +1,49 @@
+# Änderungslog
+
+## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
+
+### Neu: Lernen in Gruppen
+
+- An jedem Deck gibt es den Button **10er-Gruppen**. Der bisherige Button **Lernen** (Karteikarten) bleibt unverändert.
+- Das Deck wird in Gruppen von etwa 10 Karten geteilt (höchstens 12; 14 Karten ergeben 7 + 7). Haben Karten ein Feld `chapter`, werden Kapitel nicht gemischt.
+- Runde 1: **Multiple Choice**. Falsche Karten kommen sofort noch einmal.
+- Runde 2: dieselben Karten **eintippen**. Was falsch war, beginnt wieder bei Multiple Choice.
+- Lange Antworten (Sätze, Formeln, Listen) werden in Runde 2 nicht getippt: erst selbst formulieren, dann Lösung zeigen und „Gewusst / Nicht gewusst“ wählen.
+- Richtig/Falsch-Karten sind nach Runde 1 fertig, Lückentexte kommen nur in Runde 2.
+- Status je Gruppe: Neu, Noch üben, Gelernt, dazu die Zahl fälliger Karten.
+- In die Lernplanung zählt das Eintippen bzw. die letzte Runde einer Karte, nicht die Auswahl allein. Das Tageslimit für neue Karten gilt hier nicht.
+
+### Geändert: falsche Antworten bei Multiple Choice (Gruppen und Quiz)
+
+- Nur noch Antworten gleicher Art: Zahl zu Zahl mit gleicher Einheit, Abkürzung zu Abkürzung, Begriff zu Begriff, Satz zu ähnlich langem Satz.
+- Ähnliche Fragen und Antworten werden bevorzugt (z. B. Kostenschätzung / Kostenberechnung / Kostenfeststellung).
+- Bei Zahlen und Kennungen werden notfalls Nachbarwerte erzeugt (25 % → 19 %, 31 %; DIN 276 → DIN 275, DIN 277).
+- Gibt es keine zwei passenden Antworten, entfällt Multiple Choice für diese Karte, statt Unpassendes zu mischen.
+- Neues optionales Kartenfeld `distractors`: eigene falsche Antworten haben Vorrang (auch im Karten-Editor).
+- Unverändert: Karten vom Typ `mc` zeigen die Antworten aus der Deck-Datei.
+
+### Geändert: Eintippen ist strenger
+
+- Zahlen müssen exakt stimmen (Komma = Punkt, `1,30` = `1,3`, Tausenderpunkte egal), die Einheit gehört dazu.
+- Tippfehler werden erst ab 6 Zeichen toleriert (vorher 4).
+- Unterscheidende Zeichen sind nie ein Tippfehler: `DIN 276` ≠ `DIN 277`, `Zone II` ≠ `Zone III`.
+
+### Neue Felder im Deck-Format
+
+- `chapter` (Text) und `distractors` (Liste, bei `basic` und `typed`). Alte Decks funktionieren unverändert.
+- Wer ein Deck mit `chapter` schon vorher importiert hat, importiert es einmal neu. Der Lernfortschritt bleibt erhalten.
+
+### Geänderte Dateien
+
+- Neu: `src/modes/groups.ts`, `src/modes/distractors.ts`, `src/modes/numbers.ts`, `src/ui/Groups.tsx` (mit Tests, `e2e/gruppen.spec.ts`)
+- Angepasst: `src/modes/quiz.ts`, `src/modes/typed.ts`, `src/db/types.ts`, `src/import/validation.ts`, `src/export/deckJson.ts`, `src/ui/QuizRunner.tsx`, `CardEditor.tsx`, `DeckList.tsx`, `App.tsx`, `routes.ts`, `styles.css`, README und `docs/`
+
+### Geprüft
+
+- Unit-Tests, Lint, Formatprüfung und Build ohne Fehler.
+- Browser-Tests: 10 von 11 bestanden. Der Test „Backup herunterladen und wiederherstellen“ schlägt auch ohne diese Änderungen fehl.
+
+### Noch nicht umgesetzt
+
+- Kapitelübersicht mit Reihenfolge aus `deck.chapters`.
+- Einstellung „Strenge bei Tippfehlern“.
