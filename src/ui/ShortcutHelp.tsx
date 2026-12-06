@@ -10,6 +10,7 @@ const SHORTCUTS: readonly (readonly [string, string])[] = [
   ['J / N', 'Gewusst / Nicht gewusst'],
   ['Enter', 'eingetippte Antwort prüfen, danach Weiter'],
   ['1–4', 'Karteikarte bewerten (Nochmal … Leicht)'],
+  ['Leertaste, ← / →', 'Hören: Start/Pause, vorige / nächste Karte'],
   ['?', 'diese Hilfe öffnen'],
   ['Esc', 'Dialog schließen'],
 ];

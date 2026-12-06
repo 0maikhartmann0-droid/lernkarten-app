@@ -2,6 +2,7 @@ export type Route =
   | { name: 'decks' }
   | { name: 'study'; deckId: string }
   | { name: 'deck'; deckId: string }
+  | { name: 'listen'; deckId: string }
   | { name: 'stats'; deckId: string }
   | { name: 'quiz'; deckId?: string }
   | { name: 'cards'; deckId?: string }
@@ -16,6 +17,7 @@ export function parseHash(hash: string): Route {
   if (section === 'lernen' && deckId) return { name: 'study', deckId };
   // „gruppen“: alte Adresse der 10er-Gruppen, führt jetzt zur Deck-Seite
   if ((section === 'deck' || section === 'gruppen') && deckId) return { name: 'deck', deckId };
+  if (section === 'hoeren' && deckId) return { name: 'listen', deckId };
   if (section === 'statistik' && deckId) return { name: 'stats', deckId };
   if (section === 'quiz') return deckId ? { name: 'quiz', deckId } : { name: 'quiz' };
   if (section === 'karten' && deckId && sub === 'neu') return { name: 'edit', deckId };
@@ -30,6 +32,7 @@ export function parseHash(hash: string): Route {
 
 export const studyHref = (deckId: string) => `#/lernen/${encodeURIComponent(deckId)}`;
 export const deckHref = (deckId: string) => `#/deck/${encodeURIComponent(deckId)}`;
+export const listenHref = (deckId: string) => `#/hoeren/${encodeURIComponent(deckId)}`;
 export const statsHref = (deckId: string) => `#/statistik/${encodeURIComponent(deckId)}`;
 export const quizHref = (deckId?: string) =>
   deckId ? `#/quiz/${encodeURIComponent(deckId)}` : '#/quiz';

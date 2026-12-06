@@ -15,7 +15,7 @@ import { dayOfIso, examText } from '../srs/exam';
 import { deckOverview, overviewLine, type ChapterInfo } from '../srs/overview';
 import { ClaudeExport } from './ClaudeExport';
 import { LearnRun, type BlockResult } from './LearnRun';
-import { cardsHref, studyHref } from './routes';
+import { cardsHref, listenHref, studyHref } from './routes';
 import { loadSettings } from './settings';
 import { useLive } from './useLive';
 
@@ -276,6 +276,9 @@ export function DeckHome({ deckId }: { deckId: string }) {
       <div class="toolbar">
         <a class="btn" href={studyHref(deckId)}>
           Karteikarten
+        </a>
+        <a class="btn" href={listenHref(deckId)}>
+          Hören
         </a>
         <a class="btn" href={cardsHref(deckId)}>
           Karten ansehen

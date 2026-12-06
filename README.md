@@ -79,6 +79,16 @@ Den vorgewählten Modus legst du unter **Einstellungen → Lernmodus** fest.
 
 **Frage melden:** Das Fähnchen oben in jeder Lernansicht merkt eine Karte vor (Frage unklar, Antwort falsch, falsche Antworten zu leicht, doppelt, sonstiges). Gemeldete Karten sind in der Kartenübersicht markiert und gehen beim Export „Für Claude“ mit.
 
+## Hören
+
+Deck-Seite → **Hören**: Die App liest Frage – Denkpause – Antwort vor, Karte für Karte. Bei Multiple Choice nur die Frage und die richtige Antwort, bei Lückentext „Lücke“ und danach den ganzen Satz.
+
+- Bedienung: **Start/Pause**, **Zurück**, **Weiter**, **Nochmal**; am Rechner Leertaste und ← / →. Wo der Browser es anbietet, auch über Kopfhörer-Tasten bzw. Sperrbildschirm (Media Session).
+- Filter: Kapitel und **Nur Fehler**. Unter **Pause, Tempo, Stimme**: Denkpause 3–8 s, Sprechtempo, Stimme.
+- Vorgelesen wird so, wie man es sagt: ohne Markdown, Kürzel ausgeschrieben („LPH 2-4“ → „Leistungsphase zwei bis vier“, „KG 300“ → „K G dreihundert“), Einheiten und einfache Formeln in Worten.
+- Genutzt wird **nur die eingebaute Sprachausgabe des Geräts** – keine Audiodateien, kein Online-Dienst. Offline geht es mit einer heruntergeladenen Stimme. Fehlt eine deutsche Stimme, zeigt die App: _Android: Einstellungen → Sprachausgabe → Google-Sprachausgabe → Deutsch herunterladen_.
+- Der Bildschirm bleibt beim Hören an. Wird das Handy gesperrt, hält Android die Sprachausgabe je nach Gerät an.
+
 Änderungen im Einzelnen: [AENDERUNGEN.md](AENDERUNGEN.md).
 
 ## Quiz

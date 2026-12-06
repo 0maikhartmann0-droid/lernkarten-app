@@ -58,6 +58,16 @@
 - Doku: `docs/SCHEMA.md` (Vorschau, Felder `anleitung`/`meldungen`/`lernstand`), `docs/CLAUDE-PROMPT-DECK-ERSTELLEN.md` (Abschnitt „Deck mit Claude überarbeiten“), README.
 - Tests: `src/export/claude.test.ts`, `src/import/summary.test.ts`, `src/db/repo.test.ts`, `e2e/claude.spec.ts`.
 
+### Neu: Hörmodus
+
+- Deck-Seite → **Hören** (Adresse `#/hoeren/<deck-id>`): Frage vorlesen → Denkpause → Antwort vorlesen → nächste Karte. Bei MC nur Frage und richtige Antwort, bei Richtig/Falsch „Richtig.“/„Falsch.“, bei Lückentext „Lücke“ und danach der ganze Satz.
+- Bedienung: Start/Pause, Zurück, Weiter, Nochmal; Leertaste und ← / → am Rechner; Media Session (Kopfhörer, Sperrbildschirm), soweit der Browser sie für Sprachausgabe anbietet. Bildschirm bleibt an (Wake Lock).
+- Filter Kapitel und Nur Fehler; Einstellungen Denkpause 3–8 s (Standard 4), Tempo 0,6–1,6, Stimme (Standard: beste deutsche, Offline-Stimmen zuerst). Werden mit den übrigen Einstellungen gespeichert.
+- Sprechtext (`src/listen/speech.ts`): Markdown und HTML entfernt; Kürzel ausgeschrieben (z. B., bzw., ca., LPH, NKL, KLED, GK, MBO, §, Abs. …); Großbuchstaben-Kürzel buchstabiert („KG“ → „K G“); Zahlen als deutsche Zahlwörter inkl. Dezimalkomma; Bereiche „2-4“ → „zwei bis vier“; Einheiten hinter Zahlen (kN/m², N/mm², W/(m²K), °C, % …); einfache LaTeX-Formeln (Brüche, Indizes, Quadrat, griechische Buchstaben, Operatoren); Datumsangaben bleiben stehen.
+- Nur `window.speechSynthesis` – keine Audiodateien, keine Bibliothek, kein Online-Dienst. Fehlt eine deutsche Stimme: Hinweis „Android: Einstellungen → Sprachausgabe → Google-Sprachausgabe → Deutsch herunterladen“.
+- **Bundle-Größe:** Der Hörmodus ist ein eigener Chunk, der erst beim Öffnen geladen wird (vom Service Worker trotzdem offline vorgehalten): `Listen-*.js` 15,4 kB (gzip 6,4 kB). Das Haupt-Bundle wächst um 0,9 kB (gzip 0,3 kB, 569,3 → 570,3 kB), das CSS um 0,6 kB.
+- Tests: `src/listen/speech.test.ts`, `src/listen/narrator.test.ts`, `e2e/hoeren.spec.ts` (mit simulierter Sprachausgabe).
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen

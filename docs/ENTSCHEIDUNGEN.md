@@ -99,6 +99,14 @@ Im Lernmodus werden alle fünf Kartentypen als Karteikarte gelernt (Frage → au
 - **Schwachstelle** = zuletzt falsch oder seit 21 Tagen nicht abgefragt.
 - **Zählung richtig/falsch** je Karte (`right`, `wrong`, `lastCorrect` am Lernstand) beginnt mit diesem Stand; ältere Antworten sind nur im Protokoll.
 
+## Hörmodus (06.12.2026)
+
+- **Nur `speechSynthesis`:** Vorgabe – keine Audiodateien, keine TTS-Bibliothek, kein Online-Dienst. Qualität und Offline-Fähigkeit hängen damit von den Stimmen des Geräts ab; die App wählt de-DE-Offline-Stimmen zuerst und zeigt einen Hinweis, wenn keine deutsche Stimme da ist.
+- **Sprechtext statt Rohtext:** Die Sprachausgabe liest Markdown-Sternchen, „KG“ (als „Kilogramm“) und Bereiche wie „2-4“ falsch. Die Umwandlung ist eine reine Funktion mit Tests; Zahlen werden selbst in Wörter umgesetzt, weil die Geräte Dezimalzahlen und Bindestriche unterschiedlich lesen. Datumsangaben bleiben Ziffern.
+- **Pause beim Anhalten = Abbrechen:** `speechSynthesis.pause()` ist auf Android unzuverlässig. „Pause“ bricht den Satz ab, „Start“ beginnt ihn neu.
+- **Media Session:** Die Handler sind gesetzt, aber Browser zeigen die Steuerung oft nur bei echtem Audio an. Deshalb keine stille Audiodatei als Trick (widerspräche der Vorgabe); die Bedienung auf der Seite bleibt maßgeblich.
+- **Eigener Chunk:** Der Hörmodus wird per `import()` nachgeladen, damit der Start nicht langsamer wird; der Service Worker cacht alle JS-Dateien, offline geht er trotzdem.
+
 ## Lernen in Gruppen
 
 - **Gruppengröße** etwa 10, höchstens 12; kein winziger Rest. Kapitel werden nicht gemischt.

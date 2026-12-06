@@ -1787,3 +1787,48 @@ kbd {
   font-family: ui-monospace, monospace;
   font-size: 0.8rem;
 }
+
+/* Hörmodus */
+.listen-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: end;
+}
+.listen-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  padding: 1rem;
+  background: var(--surface, transparent);
+}
+.listen-card .listen-question {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.listen-phase {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.listen-card .listen-answer {
+  font-size: 1.1rem;
+}
+.listen-controls {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 0.5rem;
+}
+.listen-controls .big {
+  grid-row: 1;
+  grid-column: 2;
+}
+.listen-controls button:last-child {
+  grid-column: 1 / -1;
+}
+.listen-settings {
+  display: grid;
+  gap: 0.75rem;
+}
+.listen-settings input[type='range'] {
+  width: 100%;
+}

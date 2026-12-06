@@ -20,7 +20,16 @@ export interface Settings {
   lastBackup: number;
   /** Vorgewählter Lernmodus beim Start eines Decks */
   learnMode: LearnMode;
+  /** Hörmodus: Denkpause zwischen Frage und Antwort in Sekunden (3–8) */
+  listenPause: number;
+  /** Hörmodus: Sprechtempo (0,6–1,6; 1 = normal) */
+  listenRate: number;
+  /** Hörmodus: gewählte Stimme (voiceURI), leer = beste deutsche Stimme */
+  listenVoice: string;
 }
+
+export const LISTEN_PAUSE = { min: 3, max: 8 } as const;
+export const LISTEN_RATE = { min: 0.6, max: 1.6 } as const;
 
 export const DEFAULT_SETTINGS: Settings = {
   newPerDay: 20,
@@ -33,6 +42,9 @@ export const DEFAULT_SETTINGS: Settings = {
   trainMode: false,
   lastBackup: 0,
   learnMode: 'langfristig',
+  listenPause: 4,
+  listenRate: 1,
+  listenVoice: '',
 };
 
 // Der Schlüssel wird auch vom Inline-Skript in index.html gelesen.
@@ -54,6 +66,9 @@ export function loadSettings(): Settings {
       trainMode: stored.trainMode === true,
       lastBackup: typeof stored.lastBackup === 'number' ? stored.lastBackup : 0,
       learnMode: isLearnMode(stored.learnMode) ? stored.learnMode : DEFAULT_SETTINGS.learnMode,
+      listenPause: between(stored.listenPause, LISTEN_PAUSE, DEFAULT_SETTINGS.listenPause),
+      listenRate: between(stored.listenRate, LISTEN_RATE, DEFAULT_SETTINGS.listenRate),
+      listenVoice: typeof stored.listenVoice === 'string' ? stored.listenVoice : '',
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -85,6 +100,16 @@ export function applyAppearance(settings: Pick<Settings, 'theme' | 'trainMode'>)
   if (settings.theme === 'auto') delete root.dataset.theme;
   else root.dataset.theme = settings.theme;
   root.classList.toggle('train', settings.trainMode);
+}
+
+function between(
+  value: unknown,
+  range: { readonly min: number; readonly max: number },
+  fallback: number,
+): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(range.max, Math.max(range.min, value))
+    : fallback;
 }
 
 function limit(value: unknown, fallback: number): number {
