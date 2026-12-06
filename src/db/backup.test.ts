@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { validateDeck } from '../import/validation';
 import { BACKUP_SCHEMA, backupFileName, createBackup, parseBackup, restoreBackup } from './backup';
 import { db } from './db';
-import { applyImport, recordReview } from './repo';
+import { addReport, applyImport, recordReview } from './repo';
 
 const NOW = new Date(2026, 9, 13, 8, 0);
 
@@ -100,5 +100,26 @@ describe('parseBackup', () => {
     expect(result.backup.cards).toEqual([]);
     expect(result.backup.states).toEqual([]);
     expect(result.warnings[0]).toContain('2 verwaiste Einträge');
+  });
+});
+
+describe('Meldungen im Backup', () => {
+  it('sichert Meldungen und stellt sie wieder her; alte Backups ohne Meldungen gehen weiter', async () => {
+    await seed();
+    await addReport((await db.cards.get('test::a'))!, 'Antwort falsch', 'A statt B');
+    const backup = await createBackup({}, NOW);
+    expect(backup.reports).toHaveLength(1);
+    await db.reports.clear();
+    const parsed = parseBackup(JSON.stringify(backup));
+    if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+    await restoreBackup(parsed.backup);
+    expect((await db.reports.toArray()).map((r) => [r.cardId, r.reason, r.text])).toEqual([
+      ['a', 'Antwort falsch', 'A statt B'],
+    ]);
+
+    const old = parseBackup(JSON.stringify({ ...backup, reports: undefined }));
+    if (!old.ok) throw new Error(old.errors.join('\n'));
+    await restoreBackup(old.backup);
+    expect(await db.reports.count()).toBe(0);
   });
 });

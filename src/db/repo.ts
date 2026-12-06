@@ -6,6 +6,8 @@ import {
   type Card,
   type CardContent,
   type Deck,
+  type Report,
+  type ReportReason,
   type ReviewState,
   type StudyMode,
 } from './types';
@@ -127,7 +129,8 @@ export async function renameDeck(deckId: string, title: string): Promise<void> {
 }
 
 export async function deleteDeck(deckId: string): Promise<void> {
-  await db.transaction('rw', db.decks, db.cards, db.states, db.logs, async () => {
+  await db.transaction('rw', [db.decks, db.cards, db.states, db.logs, db.reports], async () => {
+    await db.reports.where('deckId').equals(deckId).delete();
     await db.cards.where('deckId').equals(deckId).delete();
     await db.states.where('deckId').equals(deckId).delete();
     await db.logs.where('deckId').equals(deckId).delete();
@@ -375,20 +378,69 @@ export interface CardList {
   cards: Card[];
   states: Map<string, ReviewState>;
   decks: Map<string, Deck>;
+  /** Offene Meldungen je Karte */
+  reports: Map<string, Report[]>;
 }
 
 /** Karten eines Decks oder aller Decks samt Lernstand – für Suche und Bearbeiten. */
 export async function listCards(deckId?: string): Promise<CardList> {
-  const [cards, states, decks] = await Promise.all([
+  const [cards, states, decks, reports] = await Promise.all([
     deckId ? db.cards.where('deckId').equals(deckId).sortBy('order') : db.cards.toArray(),
     deckId ? db.states.where('deckId').equals(deckId).toArray() : db.states.toArray(),
     db.decks.toArray(),
+    deckId ? db.reports.where('deckId').equals(deckId).toArray() : db.reports.toArray(),
   ]);
+  const open = new Map<string, Report[]>();
+  for (const r of reports.filter((r) => r.done === undefined)) {
+    open.set(r.cardKey, [...(open.get(r.cardKey) ?? []), r]);
+  }
   return {
     cards,
     states: new Map(states.map((s) => [s.cardKey, s])),
     decks: new Map(decks.map((d) => [d.id, d])),
+    reports: open,
   };
+}
+
+/** Meldet eine Karte („Frage melden“). */
+export async function addReport(
+  card: Card,
+  reason: ReportReason,
+  text: string,
+  now = Date.now(),
+): Promise<number> {
+  return db.reports.add({
+    deckId: card.deckId,
+    cardId: card.id,
+    cardKey: card.key,
+    front: card.front,
+    reason,
+    text: text.trim(),
+    created: now,
+  });
+}
+
+/** Meldungen eines Decks, neueste zuerst; ohne erledigte, wenn open gesetzt ist. */
+export async function listReports(deckId: string, open = false): Promise<Report[]> {
+  const all = await db.reports.where('deckId').equals(deckId).toArray();
+  return all.filter((r) => !open || r.done === undefined).sort((a, b) => b.created - a.created);
+}
+
+/** Markiert alle offenen Meldungen eines Decks als erledigt. Gibt die Anzahl zurück. */
+export async function markReportsDone(deckId: string, now = Date.now()): Promise<number> {
+  return db.reports
+    .where('deckId')
+    .equals(deckId)
+    .filter((r) => r.done === undefined)
+    .modify({ done: now });
+}
+
+export async function markReportDone(id: number, now = Date.now()): Promise<void> {
+  await db.reports.update(id, { done: now });
+}
+
+export async function deleteReport(id: number): Promise<void> {
+  await db.reports.delete(id);
 }
 
 function newCardId(): string {

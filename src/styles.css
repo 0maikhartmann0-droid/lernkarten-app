@@ -1756,3 +1756,28 @@ kbd {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Meldungen */
+
+.option-card.compact {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+.report-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--mark);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.report-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--mark);
+}

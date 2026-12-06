@@ -77,6 +77,8 @@ Den vorgewählten Modus legst du unter **Einstellungen → Lernmodus** fest.
 - In jeder Runde zeigt die Leiste oben die Art der Runde (**Auswahl**, **Tippen**, **Wiederholung**, **Hilfe**) und den Stand, der Balken darunter richtig (grün) und falsch (rot).
 - Falsch Getipptes tippst du am Ende der Runde noch einmal; erst nach zwei Fehlern in Folge gibt es einmal Multiple Choice als Hilfe. Lange Antworten bewertest du selbst.
 
+**Frage melden:** Das Fähnchen oben in jeder Lernansicht merkt eine Karte vor (Frage unklar, Antwort falsch, falsche Antworten zu leicht, doppelt, sonstiges). Gemeldete Karten sind in der Kartenübersicht markiert und gehen beim Export „Für Claude“ mit.
+
 Änderungen im Einzelnen: [AENDERUNGEN.md](AENDERUNGEN.md).
 
 ## Quiz

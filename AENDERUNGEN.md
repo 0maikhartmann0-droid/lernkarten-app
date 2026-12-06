@@ -39,6 +39,14 @@
 - Neu: `src/srs/exam.ts`, `src/srs/overview.ts`, `src/modes/sessions.ts`, `src/ui/DeckHome.tsx`, `src/ui/LearnRun.tsx`; Tests dazu sowie `e2e/lernmodi.spec.ts`.
 - Test-Fix: „Backup wiederherstellen“ wartete nicht auf das Ende der Wiederherstellung und schlug deshalb manchmal fehl.
 
+### Neu: Frage melden
+
+- In jeder Lernansicht (Runden, Wiederholung, Karteikarten, Quiz) steht oben ein **Fähnchen „Frage melden“**. Der Dialog bietet die Gründe **Frage unklar**, **Antwort falsch**, **Falsche Antworten zu leicht**, **Doppelt**, **Sonstiges** und ein Textfeld.
+- Gespeichert wird lokal mit Deck-ID, Karten-ID, Kartentext und Datum (neue Tabelle `reports`, Datenbank-Version 2; vorhandene Daten bleiben unverändert).
+- In der Kartenübersicht sind gemeldete Karten mit **⚑ gemeldet** markiert, darunter stehen Grund und Anmerkung mit Button **Erledigt**; Filter **Nur gemeldete Karten**.
+- Meldungen sind im Backup enthalten (ältere Backups ohne Meldungen lassen sich weiter einspielen) und werden beim Löschen des Decks mit gelöscht.
+- Tests: `src/db/repo.test.ts`, `src/db/backup.test.ts`, `e2e/melden.spec.ts`.
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen

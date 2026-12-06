@@ -1,5 +1,12 @@
 import { db } from './db';
-import { CARD_TYPES, type Card, type Deck, type ReviewLog, type ReviewState } from './types';
+import {
+  CARD_TYPES,
+  type Card,
+  type Deck,
+  type Report,
+  type ReviewLog,
+  type ReviewState,
+} from './types';
 import { isoDate } from '../srs/day';
 
 export const BACKUP_SCHEMA = 'lernkarten-backup/v1';
@@ -11,6 +18,8 @@ export interface Backup {
   cards: Card[];
   states: ReviewState[];
   logs: ReviewLog[];
+  /** Meldungen zu Karten (seit 06.12.2026, in älteren Backups nicht vorhanden) */
+  reports?: Report[];
   /** Einstellungen der App (localStorage), beim Wiederherstellen optional */
   settings?: unknown;
 }
@@ -19,11 +28,12 @@ export type BackupCheck =
   { ok: true; backup: Backup; warnings: string[] } | { ok: false; errors: string[] };
 
 export async function createBackup(settings: unknown, now: Date = new Date()): Promise<Backup> {
-  const [decks, cards, states, logs] = await Promise.all([
+  const [decks, cards, states, logs, reports] = await Promise.all([
     db.decks.toArray(),
     db.cards.toArray(),
     db.states.toArray(),
     db.logs.toArray(),
+    db.reports.toArray(),
   ]);
   return {
     schema: BACKUP_SCHEMA,
@@ -32,6 +42,7 @@ export async function createBackup(settings: unknown, now: Date = new Date()): P
     cards,
     states,
     logs,
+    reports,
     settings,
   };
 }
@@ -146,6 +157,16 @@ export function parseBackup(text: string): BackupCheck {
     logs: keptLogs,
   };
   if (data.settings !== undefined) backup.settings = data.settings;
+  if (Array.isArray(data.reports)) {
+    backup.reports = (data.reports as unknown[]).filter(
+      (r): r is Report =>
+        isObject(r) &&
+        isString(r.deckId) &&
+        isString(r.cardKey) &&
+        typeof r.reason === 'string' &&
+        deckIds.has(r.deckId),
+    );
+  }
   return {
     ok: true,
     backup,
@@ -158,11 +179,18 @@ export function parseBackup(text: string): BackupCheck {
 
 /** Ersetzt alle Decks, Karten, Lernstände und das Protokoll auf diesem Gerät. */
 export async function restoreBackup(backup: Backup): Promise<void> {
-  await db.transaction('rw', db.decks, db.cards, db.states, db.logs, async () => {
-    await Promise.all([db.decks.clear(), db.cards.clear(), db.states.clear(), db.logs.clear()]);
+  await db.transaction('rw', [db.decks, db.cards, db.states, db.logs, db.reports], async () => {
+    await Promise.all([
+      db.decks.clear(),
+      db.cards.clear(),
+      db.states.clear(),
+      db.logs.clear(),
+      db.reports.clear(),
+    ]);
     await db.decks.bulkPut(backup.decks);
     await db.cards.bulkPut(backup.cards);
     await db.states.bulkPut(backup.states);
     await db.logs.bulkPut(backup.logs);
+    await db.reports.bulkPut(backup.reports ?? []);
   });
 }

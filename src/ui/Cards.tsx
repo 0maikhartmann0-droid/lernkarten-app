@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
-import { listCards } from '../db/repo';
+import { listCards, markReportDone } from '../db/repo';
 import { filterCards, tagCounts } from '../db/search';
 import { CARD_TYPES, type Card, type CardType, type ReviewState } from '../db/types';
 import { clozeBack } from '../modes/cloze';
@@ -22,6 +22,7 @@ export function Cards({ deckId }: { deckId?: string }) {
   const [tags, setTags] = useState<string[]>([]);
   const [type, setType] = useState<CardType | ''>('');
   const [limit, setLimit] = useState(PAGE);
+  const [onlyReported, setOnlyReported] = useState(false);
   const notify = useToast();
 
   const sorted = useMemo(() => {
@@ -33,8 +34,11 @@ export function Cards({ deckId }: { deckId?: string }) {
     );
   }, [data, deckId]);
   const filtered = useMemo(
-    () => filterCards(sorted, { query, tags, type }),
-    [sorted, query, tags, type],
+    () =>
+      filterCards(sorted, { query, tags, type }).filter(
+        (c) => !onlyReported || data?.reports.has(c.key),
+      ),
+    [sorted, query, tags, type, onlyReported, data],
   );
   const tagList = useMemo(() => tagCounts(sorted), [sorted]);
 
@@ -147,6 +151,20 @@ export function Cards({ deckId }: { deckId?: string }) {
         </label>
       </div>
 
+      {data.reports.size > 0 && (
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={onlyReported}
+            onChange={(e) => {
+              setOnlyReported(e.currentTarget.checked);
+              setLimit(PAGE);
+            }}
+          />
+          <span>Nur gemeldete Karten ({data.reports.size})</span>
+        </label>
+      )}
+
       {tagList.length > 0 && (
         <div class="chips" role="group" aria-label="Nach Tags filtern">
           {tagList.map(([tag, count]) => (
@@ -196,6 +214,11 @@ export function Cards({ deckId }: { deckId?: string }) {
             <a class="card-row" href={editHref(card.deckId, card.id)}>
               <span class="card-row-head">
                 <span class="type-badge">{TYPE_LABELS[card.type]}</span>
+                {data.reports.has(card.key) && (
+                  <span class="report-badge" title="Gemeldet">
+                    ⚑ gemeldet
+                  </span>
+                )}
                 <span class="muted">{status(data.states.get(card.key), today)}</span>
                 {!deck && (
                   <span class="muted card-row-deck">{data.decks.get(card.deckId)?.title}</span>
@@ -206,6 +229,24 @@ export function Cards({ deckId }: { deckId?: string }) {
                 <span class="card-row-tags">{card.tags.map((t) => `#${t}`).join(' ')}</span>
               )}
             </a>
+            {data.reports.get(card.key)?.map((report) => (
+              <p key={report.id} class="report-line small">
+                <span>
+                  ⚑ {report.reason}
+                  {report.text && `: ${report.text}`}{' '}
+                  <span class="muted">
+                    ({new Date(report.created).toLocaleDateString('de-DE')})
+                  </span>
+                </span>
+                <button
+                  class="btn quiet"
+                  type="button"
+                  onClick={() => void markReportDone(report.id!)}
+                >
+                  Erledigt
+                </button>
+              </p>
+            ))}
           </li>
         ))}
       </ul>

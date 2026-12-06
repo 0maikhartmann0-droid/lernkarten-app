@@ -4,6 +4,7 @@ import { choiceLabel } from '../modes/flashcards';
 import { shortcutChoice } from '../modes/keys';
 import type { Question } from '../modes/quiz';
 import { checkTyped, type TypedVerdict } from '../modes/typed';
+import { ReportButton } from './ReportButton';
 import { Rich } from './Rich';
 import { TrainToggle } from './TrainToggle';
 
@@ -214,6 +215,7 @@ export function QuizRunner(props: Props) {
           {stage && <span class="stage">{stage}</span>}
           {stage ? `${index + 1}/${total}` : `Frage ${index + 1} von ${total}`}
         </span>
+        <ReportButton card={question.card} />
         <TrainToggle />
         <button class="btn quiet" type="button" onClick={onQuit ?? (() => onFinish(answers))}>
           Beenden

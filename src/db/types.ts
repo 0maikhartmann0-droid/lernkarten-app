@@ -74,6 +74,31 @@ export interface ReviewLog {
   mode: StudyMode;
 }
 
+export const REPORT_REASONS = [
+  'Frage unklar',
+  'Antwort falsch',
+  'Falsche Antworten zu leicht',
+  'Doppelt',
+  'Sonstiges',
+] as const;
+
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** „Frage melden“: Hinweis zu einer Karte, der beim Überarbeiten des Decks (z. B. mit Claude) hilft. */
+export interface Report {
+  id?: number;
+  deckId: string;
+  cardId: string;
+  cardKey: string;
+  /** Fragetext zum Zeitpunkt der Meldung */
+  front: string;
+  reason: ReportReason;
+  text: string;
+  created: number;
+  /** Erledigt am (ms), z. B. nach dem Re-Import des überarbeiteten Decks */
+  done?: number;
+}
+
 export function cardKey(deckId: string, cardId: string): string {
   return `${deckId}::${cardId}`;
 }

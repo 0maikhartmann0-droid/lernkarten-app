@@ -12,6 +12,7 @@ import {
   type Rating,
 } from '../srs/sm2';
 import { statsHref } from './routes';
+import { ReportButton } from './ReportButton';
 import { Rich } from './Rich';
 import { loadSettings } from './settings';
 import { TrainToggle } from './TrainToggle';
@@ -160,6 +161,7 @@ export function Study({ deckId }: { deckId: string }) {
         </a>
         <span class="study-title">{session.deck.title}</span>
         <span class="muted">noch {queue.length}</span>
+        <ReportButton card={card} />
         <TrainToggle />
       </div>
       <progress class="progress" max={total} value={done} aria-label="Fortschritt der Sitzung" />

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { validateDeck, type ValidDeck } from '../import/validation';
 import { db } from './db';
 import {
+  addReport,
   applyImport,
   createDeck,
   deckStats,
@@ -10,9 +11,11 @@ import {
   deleteCard,
   deleteDeck,
   listCards,
+  listReports,
   loadLearnData,
   loadQuizCards,
   loadSession,
+  markReportsDone,
   planImport,
   quizCatalog,
   recordQuizAnswer,
@@ -313,5 +316,28 @@ describe('Lernmodi und Prüfungstermin', () => {
       1,
       1,
     ]);
+  });
+});
+
+describe('Frage melden', () => {
+  it('speichert Meldungen mit Karte und Text, zeigt offene an der Karte und erledigt sie', async () => {
+    await applyImport(deckFile([{ id: 'a', front: 'Was ist γG?' }, { id: 'b' }]));
+    await addReport(await card('a'), 'Frage unklar', '  zu knapp  ', NOW.getTime());
+    await addReport(await card('a'), 'Doppelt', '', NOW.getTime() + 1);
+    const [latest] = await listReports('test');
+    expect([latest?.reason, latest?.cardId, latest?.front]).toEqual([
+      'Doppelt',
+      'a',
+      'Was ist γG?',
+    ]);
+    const list = await listCards('test');
+    expect(list.reports.get('test::a')?.map((r) => r.text)).toEqual(['zu knapp', '']);
+    expect(list.reports.has('test::b')).toBe(false);
+
+    expect(await markReportsDone('test')).toBe(2);
+    expect(await listReports('test', true)).toEqual([]);
+    expect((await listCards('test')).reports.size).toBe(0);
+    await deleteDeck('test');
+    expect(await db.reports.count()).toBe(0);
   });
 });
