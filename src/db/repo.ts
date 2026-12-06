@@ -1,5 +1,7 @@
 import { db } from './db';
 import { sameContent } from '../export/deckJson';
+import { parseCloze } from '../modes/cloze';
+import { normalizeAnswer } from '../modes/typed';
 import { slug } from './slug';
 import {
   cardKey,
@@ -21,19 +23,74 @@ import { accuracy, streak } from '../srs/stats';
 export interface ImportPlan {
   deckExists: boolean;
   added: number;
+  /** Karten mit bekannter ID (Inhalt wird ersetzt, Lernstand bleibt) */
   updated: number;
+  /** Davon mit tatsächlich geändertem Inhalt */
+  changed: number;
+  /** IDs der Karten, deren Antwort sich deutlich geändert hat – Lernstand evtl. zurücksetzen */
+  answerChanged: string[];
   /** Karten, die im Gerät liegen, aber in der Datei fehlen – werden samt Fortschritt entfernt. */
   removed: number;
   /** In der App angelegte oder geänderte Karten, die der Import ersetzt oder entfernt */
   editedLost: number;
+  /** Karten, deren Lernstand aus der Datei übernommen wird (neuer als der auf dem Gerät) */
+  learningAdopted: number;
+  /** Offene Meldungen zu diesem Deck */
+  openReports: number;
 }
+
+export interface ImportOptions {
+  /** Lernstand der Karten mit deutlich geänderter Antwort zurücksetzen */
+  resetChanged?: boolean;
+  /** Offene Meldungen des Decks als erledigt markieren */
+  markReportsDone?: boolean;
+}
+
+/** Die Antwort einer Karte in vergleichbarer Form: gleiche Signatur = gleiche Antwort. */
+export function answerSignature(card: CardContent): string {
+  switch (card.type) {
+    case 'basic':
+    case 'typed':
+      return `a:${normalizeAnswer(card.back ?? '')}`;
+    case 'mc':
+      return `a:${normalizeAnswer(typeof card.answer === 'number' ? (card.choices?.[card.answer] ?? '') : '')}`;
+    case 'tf':
+      return `tf:${String(card.answer)}`;
+    case 'cloze':
+      return `c:${parseCloze(card.front)
+        .flatMap((s) => (s.kind === 'cloze' ? [normalizeAnswer(s.answer)] : []))
+        .join('|')}`;
+  }
+}
+
+/** Soll der Lernstand aus der Datei den auf dem Gerät ersetzen? Nur wenn er neuer ist. */
+const adopt = (file: { lastReview: number } | undefined, device: ReviewState | undefined) =>
+  file !== undefined && (device === undefined || file.lastReview > device.lastReview);
 
 export async function planImport(valid: ValidDeck): Promise<ImportPlan> {
   const deckId = valid.deck.id;
-  const existing = await db.cards.where('deckId').equals(deckId).toArray();
-  const deckExists = (await db.decks.get(deckId)) !== undefined;
+  const [existing, deck, states, openReports] = await Promise.all([
+    db.cards.where('deckId').equals(deckId).toArray(),
+    db.decks.get(deckId),
+    db.states.where('deckId').equals(deckId).toArray(),
+    db.reports
+      .where('deckId')
+      .equals(deckId)
+      .filter((r) => r.done === undefined)
+      .count(),
+  ]);
+  const deckExists = deck !== undefined;
   const incoming = new Map(valid.cards.map((c) => [cardKey(deckId, c.id), c]));
-  const updated = existing.filter((c) => incoming.has(c.key)).length;
+  const kept = existing.filter((c) => incoming.has(c.key));
+  const updated = kept.length;
+  const changed = kept.filter((c) => !sameContent(c, incoming.get(c.key)!)).length;
+  const answerChanged = kept
+    .filter((c) => answerSignature(c) !== answerSignature(incoming.get(c.key)!))
+    .map((c) => c.id);
+  const deviceStates = new Map(states.map((s) => [s.cardKey, s]));
+  const learningAdopted = valid.cards.filter((c) =>
+    adopt(valid.learning?.get(c.id), deviceStates.get(cardKey(deckId, c.id))),
+  ).length;
   // Eine App-Änderung geht nur verloren, wenn die Datei etwas anderes enthält – z. B. nicht,
   // wenn die Datei gerade aus der App exportiert wurde.
   const lost = (c: Card) => {
@@ -45,15 +102,23 @@ export async function planImport(valid: ValidDeck): Promise<ImportPlan> {
     deckExists,
     added: incoming.size - updated,
     updated,
+    changed,
+    answerChanged,
     removed: existing.length - updated,
     editedLost: existing.filter(lost).length,
+    learningAdopted,
+    openReports,
   };
 }
 
 /** Legt das Deck an oder aktualisiert es. Lernstände bestehender Karten-IDs bleiben erhalten. */
-export async function applyImport(valid: ValidDeck, now = Date.now()): Promise<ImportPlan> {
+export async function applyImport(
+  valid: ValidDeck,
+  now = Date.now(),
+  options: ImportOptions = {},
+): Promise<ImportPlan> {
   const deckId = valid.deck.id;
-  return db.transaction('rw', db.decks, db.cards, db.states, async () => {
+  return db.transaction('rw', [db.decks, db.cards, db.states, db.reports], async () => {
     const plan = await planImport(valid);
     const old = await db.decks.get(deckId);
     const deck: Deck = {
@@ -79,6 +144,23 @@ export async function applyImport(valid: ValidDeck, now = Date.now()): Promise<I
     await db.cards.bulkDelete(stale);
     await db.states.bulkDelete(stale);
     await db.cards.bulkPut(cards);
+
+    // Lernstand: deutlich geänderte Antworten auf Wunsch zurücksetzen, sonst Neueres aus der Datei übernehmen.
+    const reset = new Set(options.resetChanged ? plan.answerChanged : []);
+    await db.states.bulkDelete([...reset].map((id) => cardKey(deckId, id)));
+    if (valid.learning) {
+      const device = new Map(
+        (await db.states.where('deckId').equals(deckId).toArray()).map((s) => [s.cardKey, s]),
+      );
+      const adopted: ReviewState[] = [];
+      for (const card of cards) {
+        const file = valid.learning.get(card.id);
+        if (!file || reset.has(card.id) || !adopt(file, device.get(card.key))) continue;
+        adopted.push({ ...file, cardKey: card.key, deckId });
+      }
+      await db.states.bulkPut(adopted);
+    }
+    if (options.markReportsDone) await markReportsDone(deckId, now);
     return plan;
   });
 }

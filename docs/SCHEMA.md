@@ -97,6 +97,18 @@ Wird eine Datei mit einer `deck.id` importiert, die es schon gibt, **aktualisier
 
 Daraus folgt: Eine einmal vergebene `id` nicht mehr ändern und nicht für eine andere Frage wiederverwenden.
 
+Seit 06.12.2026 zeigt die App beim Aktualisieren vorher eine **Vorschau** („+5 neu, 12 geändert, 2 entfernt, Lernstand bleibt erhalten“). Bei Karten, deren **Antwort** sich geändert hat (`back`, `answer`, `choices`/`correct`, Lücken), kann der Lernstand zurückgesetzt werden – voreingestellt, weil die alte Antwort gelernt wurde.
+
+### Zusatzfelder aus dem Export „Für Claude“ (optional)
+
+Der Export **Für Claude** schreibt drei zusätzliche Felder auf oberster Ebene. Beim normalen Import werden sie ignoriert oder (`lernstand`) ausgewertet; eine Datei ohne sie bleibt gültig.
+
+| Feld        | Bedeutung                                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anleitung` | Text mit der Anleitung für Claude. Wird beim Import ignoriert.                                                                                                                                                                                                                                                                                        |
+| `meldungen` | Offene Meldungen: `[{ "karte": "c012", "frage": "…", "grund": "Antwort falsch", "text": "…", "datum": "2026-12-06" }]`. Wird beim Import ignoriert.                                                                                                                                                                                                   |
+| `lernstand` | Objekt Karten-ID → `{ status, richtig, falsch, letzteAntwort, zuletzt, faellig, abstand, leichtigkeit, wiederholungen, vergessen }`. Beim Import übernimmt die App einen Eintrag nur, wenn `zuletzt` **neuer** ist als der Stand auf dem Gerät (z. B. Datei von einem anderen Gerät). Kaputte Einträge erzeugen eine Warnung und werden übersprungen. |
+
 Karten ohne `id` bekommen eine ID, die aus Typ und Fragetext abgeleitet wird. Das funktioniert, solange die Frage unverändert bleibt; nach einer Änderung am Fragetext gilt die Karte als neu.
 
 ## Andere Formate

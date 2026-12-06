@@ -1781,3 +1781,9 @@ kbd {
   padding: 4px 12px;
   border-left: 3px solid var(--mark);
 }
+
+.copy-box {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}

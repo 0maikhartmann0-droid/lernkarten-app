@@ -1,6 +1,8 @@
 import { CARD_TYPES, type CardContent, type CardType } from '../db/types';
 import { hasCloze } from '../modes/cloze';
 import { isoDate } from '../srs/day';
+import { dayOfIso } from '../srs/exam';
+import type { SrsState } from '../srs/sm2';
 
 export const SCHEMA_ID = 'lernkarten-deck/v1';
 
@@ -13,10 +15,20 @@ export interface DeckMeta {
   chapters?: string[];
 }
 
+/** Lernstand einer Karte aus dem Abschnitt "lernstand" (Export „Für Claude“). */
+export interface ImportedLearning extends SrsState {
+  lastReview: number;
+  right: number;
+  wrong: number;
+  lastCorrect: boolean;
+}
+
 export interface ValidDeck {
   deck: DeckMeta;
   cards: CardContent[];
   warnings: string[];
+  /** Lernstand aus der Datei je Karten-ID, falls vorhanden */
+  learning?: Map<string, ImportedLearning>;
 }
 
 export type ValidationResult = { ok: true; value: ValidDeck } | { ok: false; errors: string[] };
@@ -42,11 +54,18 @@ export function parseDeckJson(text: string, today: Date = new Date()): Validatio
   return validateDeck(data, today);
 }
 
-// Aus dem Chat kopiertes JSON bringt oft ein BOM oder einen ```json-Zaun mit.
+// Aus dem Chat kopiertes JSON bringt oft ein BOM, einen ```json-Zaun oder Text drumherum mit
+// (z. B. die Antwort von Claude mit Änderungsliste unter dem Codeblock).
 function stripWrapper(text: string): string {
   const trimmed = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).trim();
   const fenced = /^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```$/.exec(trimmed);
-  return fenced?.[1] !== undefined ? fenced[1].trim() : trimmed;
+  if (fenced?.[1] !== undefined) return fenced[1].trim();
+  if (trimmed.startsWith('{')) return trimmed;
+  const inner = /```(?:json)?\s*\n(\{[\s\S]*\})\s*\n```/.exec(trimmed);
+  if (inner?.[1] !== undefined) return inner[1].trim();
+  const first = trimmed.indexOf('{');
+  const last = trimmed.lastIndexOf('}');
+  return first !== -1 && last > first ? trimmed.slice(first, last + 1) : trimmed;
 }
 
 function describeSyntaxError(text: string, error: unknown): string {
@@ -83,7 +102,51 @@ export function validateDeck(data: unknown, today: Date = new Date()): Validatio
   const cards = readCards(data.cards, errors, warnings);
 
   if (errors.length > 0 || !deck) return { ok: false, errors };
-  return { ok: true, value: { deck, cards, warnings } };
+  const value: ValidDeck = { deck, cards, warnings };
+  const learning = readLearning(data.lernstand, new Set(cards.map((c) => c.id)), warnings);
+  if (learning.size > 0) value.learning = learning;
+  return { ok: true, value };
+}
+
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/** Liest den optionalen Abschnitt "lernstand" (aus dem Export „Für Claude“). Fehlerhaftes wird übersprungen. */
+function readLearning(
+  raw: unknown,
+  ids: ReadonlySet<string>,
+  warnings: string[],
+): Map<string, ImportedLearning> {
+  const result = new Map<string, ImportedLearning>();
+  if (!isObject(raw)) return result;
+  let broken = 0;
+  for (const [id, entry] of Object.entries(raw)) {
+    if (!ids.has(id)) continue;
+    const e = isObject(entry) ? entry : {};
+    const due = typeof e.faellig === 'string' ? dayOfIso(e.faellig) : undefined;
+    const last = typeof e.zuletzt === 'string' ? Date.parse(e.zuletzt) : NaN;
+    const numbers = [e.abstand, e.leichtigkeit, e.wiederholungen, e.vergessen];
+    if (due === undefined || Number.isNaN(last) || !numbers.every(isNum)) {
+      broken++;
+      continue;
+    }
+    result.set(id, {
+      ease: Math.max(1.3, e.leichtigkeit as number),
+      interval: Math.max(0, Math.round(e.abstand as number)),
+      due,
+      reps: Math.max(0, Math.round(e.wiederholungen as number)),
+      lapses: Math.max(0, Math.round(e.vergessen as number)),
+      lastReview: last,
+      right: isNum(e.richtig) ? e.richtig : 0,
+      wrong: isNum(e.falsch) ? e.falsch : 0,
+      lastCorrect: e.letzteAntwort !== 'falsch',
+    });
+  }
+  if (broken > 0) {
+    warnings.push(
+      `${broken} Einträge im Abschnitt "lernstand" sind unvollständig und werden übersprungen.`,
+    );
+  }
+  return result;
 }
 
 function readDeck(raw: unknown, errors: string[], today: Date): DeckMeta | undefined {

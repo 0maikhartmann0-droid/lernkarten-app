@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useId, useRef } from 'preact/hooks';
 
 interface Props {
   title: string;
@@ -10,6 +10,8 @@ interface Props {
 /** Natives <dialog>: bringt Fokusfalle und Schließen per Esc mit. */
 export function Modal({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Eindeutige ID: Es können zwei Dialoge übereinander offen sein (Einfügen → Vorschau).
+  const titleId = useId();
   // Über eine Ref, damit ein neu erzeugter Callback den Dialog nicht schließt und wieder öffnet.
   const close = useRef(onClose);
   close.current = onClose;
@@ -30,8 +32,8 @@ export function Modal({ title, onClose, children }: Props) {
   }, []);
 
   return (
-    <dialog ref={ref} class="modal" aria-labelledby="modal-title">
-      <h2 id="modal-title">{title}</h2>
+    <dialog ref={ref} class="modal" aria-labelledby={titleId}>
+      <h2 id={titleId}>{title}</h2>
       {children}
     </dialog>
   );

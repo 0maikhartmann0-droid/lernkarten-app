@@ -60,6 +60,17 @@ Prüfe vor der Ausgabe: gültiges JSON, alle IDs eindeutig, jede mc-Karte hat 4 
 <hier einfügen>
 ```
 
+## Deck mit Claude überarbeiten (Export „Für Claude“)
+
+Für ein vorhandenes Deck braucht es keinen eigenen Prompt:
+
+1. Auf der Deck-Seite oder unter **Karten → Exportieren und drucken** auf **Für Claude kopieren** tippen (oder **Für Claude als Datei speichern** und die Datei anhängen).
+2. In einen Chat mit Claude einfügen und dazuschreiben, was du willst, z. B. „Setz die Meldungen um und ergänze Karten zu Kapitel 3.“ Die Anleitung für Claude steht schon im kopierten Text: IDs behalten, neue IDs fortlaufend, Meldungen umsetzen, das **vollständige** Deck als einen JSON-Codeblock zurückgeben.
+3. Claudes ganze Antwort kopieren und in der Deckliste über **Antwort von Claude einfügen** einfügen. Text vor und nach dem Codeblock stört nicht.
+4. Die App zeigt eine Vorschau („+5 neu, 12 geändert, 2 entfernt, Lernstand bleibt erhalten“). Bei geänderten Antworten wird der Lernstand dieser Karten zurückgesetzt (abwählbar), offene Meldungen werden als erledigt markiert (abwählbar). **Aktualisieren** übernimmt alles.
+
+Der Export enthält `meldungen` (was du beim Lernen gemeldet hast) und `lernstand` (wie oft richtig/falsch, fällig wann). Claude soll den Lernstand nur lesen, nicht verändern.
+
 ## Wenn der Import einen Fehler meldet
 
 Die Fehlermeldung der App kopieren und im selben Chat einfügen: „Die App meldet: … Bitte korrigiere das JSON und gib die ganze Datei neu aus.“ Die Meldungen nennen Kartennummer, `id` und das betroffene Feld.

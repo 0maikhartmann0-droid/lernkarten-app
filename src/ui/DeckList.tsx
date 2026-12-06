@@ -8,7 +8,10 @@ import {
   planImport,
   renameDeck,
   type DeckSummary,
+  type ImportOptions,
+  type ImportPlan,
 } from '../db/repo';
+import { importSummary } from '../import/summary';
 import { imageName, resolveImages } from '../import/images';
 import { parseTabular } from '../import/tabular';
 import { parseDeckJson, validateDeck, type ValidationResult } from '../import/validation';
@@ -25,6 +28,12 @@ interface Question {
   confirmLabel: string;
   danger: boolean;
   resolve: (ok: boolean) => void;
+}
+
+interface Preview {
+  title: string;
+  plan: ImportPlan;
+  resolve: (options: ImportOptions | null) => void;
 }
 
 interface Problem {
@@ -44,6 +53,8 @@ export function DeckList() {
   const [renaming, setRenaming] = useState<DeckSummary | null>(null);
   const [creating, setCreating] = useState(false);
   const [pasting, setPasting] = useState(false);
+  const [pastingDeck, setPastingDeck] = useState(false);
+  const [preview, setPreview] = useState<Preview | null>(null);
 
   const ask = useCallback(
     (q: Omit<Question, 'resolve'>) =>
@@ -56,27 +67,22 @@ export function DeckList() {
       if (!result.ok) return { file, errors: result.errors };
       const valid = result.value;
       const plan = await planImport(valid);
-      if (plan.removed > 0 || plan.editedLost > 0) {
-        const edited =
-          plan.editedLost > 0
-            ? ` ${plan.editedLost} in der App bearbeitete oder angelegte Karte(n) werden durch den Stand der Datei ersetzt bzw. entfernt.`
-            : '';
-        const removed =
-          plan.removed > 0
-            ? ` ${plan.removed} Karte(n) fehlen in der neuen Datei und werden samt Lernfortschritt entfernt.`
-            : '';
-        const ok = await ask({
-          title: 'Deck aktualisieren?',
-          text: `„${valid.deck.title}“ ist bereits vorhanden.${removed}${edited} ${plan.updated} Karte(n) werden aktualisiert, ${plan.added} kommen neu dazu.`,
-          confirmLabel: 'Aktualisieren',
-          danger: true,
-        });
-        if (!ok) return undefined;
+      let options: ImportOptions = {};
+      // Vorhandenes Deck: erst zeigen, was sich ändert (Vorschau), dann aktualisieren.
+      // Ohne Änderung (z. B. dieselbe Datei noch einmal) gibt es nichts zu entscheiden.
+      const nothingChanges =
+        plan.added + plan.changed + plan.removed + plan.editedLost + plan.learningAdopted === 0;
+      if (plan.deckExists && !nothingChanges) {
+        const chosen = await new Promise<ImportOptions | null>((resolve) =>
+          setPreview({ title: valid.deck.title, plan, resolve }),
+        );
+        if (!chosen) return undefined;
+        options = chosen;
       }
-      await applyImport(valid);
+      await applyImport(valid, Date.now(), options);
       notify(
         plan.deckExists
-          ? `„${valid.deck.title}“ aktualisiert: ${plan.updated} Karten aktualisiert, ${plan.added} neu, ${plan.removed} entfernt. Der Lernfortschritt bleibt erhalten.`
+          ? `„${valid.deck.title}“ aktualisiert: ${importSummary(plan)}.`
           : `„${valid.deck.title}“ importiert: ${plan.added} Karten.`,
       );
       if (valid.warnings.length > 0) {
@@ -209,6 +215,9 @@ export function DeckList() {
         <button class="btn" type="button" onClick={() => setPasting(true)}>
           Text einfügen (Quizlet/Anki)
         </button>
+        <button class="btn" type="button" onClick={() => setPastingDeck(true)}>
+          Antwort von Claude einfügen
+        </button>
         {decks && decks.length > 0 && (
           <a class="btn" href={cardsHref()}>
             Karten durchsuchen
@@ -327,6 +336,26 @@ export function DeckList() {
         </Modal>
       )}
 
+      {preview && (
+        <ImportPreview
+          preview={preview}
+          onDone={(options) => {
+            preview.resolve(options);
+            setPreview(null);
+          }}
+        />
+      )}
+      {pastingDeck && (
+        <DeckPasteDialog
+          onClose={() => setPastingDeck(false)}
+          onImport={async (result) => {
+            setNotes([]);
+            const problem = await importResult('Eingefügtes Deck', result);
+            if (!problem) setProblems([]);
+            return problem?.errors;
+          }}
+        />
+      )}
       {renaming && <RenameDialog summary={renaming} onClose={() => setRenaming(null)} />}
       {creating && <NewDeckDialog onClose={() => setCreating(false)} />}
       {pasting && (
@@ -341,6 +370,141 @@ export function DeckList() {
         />
       )}
     </section>
+  );
+}
+
+/** Vorschau beim Re-Import: was neu, geändert und entfernt wird – und was mit dem Lernstand passiert. */
+function ImportPreview({
+  preview,
+  onDone,
+}: {
+  preview: Preview;
+  onDone: (options: ImportOptions | null) => void;
+}) {
+  const { plan } = preview;
+  const [reset, setReset] = useState(true);
+  const [done, setDone] = useState(true);
+  return (
+    <Modal title="Deck aktualisieren?" onClose={() => onDone(null)}>
+      <p>
+        <strong>„{preview.title}“:</strong> {importSummary(plan)}.
+      </p>
+      {plan.removed > 0 && (
+        <p class="notice error">
+          {plan.removed} Karte(n) fehlen in der Datei und werden samt Lernstand entfernt.
+        </p>
+      )}
+      {plan.editedLost > 0 && (
+        <p class="notice">
+          {plan.editedLost} in der App bearbeitete oder angelegte Karte(n) werden durch den Stand
+          der Datei ersetzt bzw. entfernt.
+        </p>
+      )}
+      {plan.learningAdopted > 0 && (
+        <p class="muted small">
+          Für {plan.learningAdopted} Karte(n) enthält die Datei einen neueren Lernstand – er wird
+          übernommen.
+        </p>
+      )}
+      {plan.answerChanged.length > 0 && (
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={reset}
+            onChange={(e) => setReset(e.currentTarget.checked)}
+          />
+          <span>
+            Lernstand von {plan.answerChanged.length} Karte(n) zurücksetzen, deren Antwort sich
+            deutlich geändert hat
+            <small>
+              Diese Karten kommen dann wie neu. Ohne Haken bleibt ihr Lernstand erhalten.
+            </small>
+          </span>
+        </label>
+      )}
+      {plan.openReports > 0 && (
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={done}
+            onChange={(e) => setDone(e.currentTarget.checked)}
+          />
+          <span>{plan.openReports} offene Meldung(en) als erledigt markieren</span>
+        </label>
+      )}
+      <div class="modal-actions">
+        <button class="btn" type="button" onClick={() => onDone(null)}>
+          Abbrechen
+        </button>
+        <button
+          class={`btn ${plan.removed > 0 ? 'danger-solid' : 'primary'}`}
+          type="button"
+          onClick={() =>
+            onDone({
+              resetChanged: plan.answerChanged.length > 0 && reset,
+              markReportsDone: plan.openReports > 0 && done,
+            })
+          }
+        >
+          Aktualisieren
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Deck-JSON einfügen, z. B. die Antwort von Claude – Text vor und nach dem Codeblock stört nicht. */
+function DeckPasteDialog({ onClose, onImport }: PasteProps) {
+  const [text, setText] = useState('');
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const submit = async (event: Event) => {
+    event.preventDefault();
+    const problems = await onImport(parseDeckJson(text));
+    if (problems) setErrors(problems);
+    else onClose();
+  };
+
+  return (
+    <Modal title="Antwort von Claude einfügen" onClose={onClose}>
+      <form onSubmit={submit}>
+        <p class="muted small">
+          Die ganze Antwort einfügen – die App sucht das Deck im JSON-Codeblock. Gleiche Deck-ID:
+          Das Deck wird aktualisiert, der Lernstand bleibt erhalten; vorher siehst du, was sich
+          ändert.
+        </p>
+        <label class="field wide">
+          Antwort mit Deck (JSON)
+          <textarea
+            rows={10}
+            required
+            spellcheck={false}
+            value={text}
+            onInput={(e) => {
+              setText(e.currentTarget.value);
+              setErrors([]);
+            }}
+          />
+        </label>
+        {errors.length > 0 && (
+          <div class="notice error" role="alert">
+            <ul>
+              {errors.slice(0, MAX_ERRORS_SHOWN).map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="modal-actions">
+          <button class="btn" type="button" onClick={onClose}>
+            Abbrechen
+          </button>
+          <button class="btn primary" type="submit">
+            Importieren
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

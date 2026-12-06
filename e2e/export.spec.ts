@@ -32,7 +32,7 @@ test('Deck als JSON und für Anki exportieren', async ({ page }) => {
   await page.goto('/');
   await page.locator('input[type=file]').first().setInputFiles(jsonPath);
   await expect(
-    page.getByText(/aktualisiert: 16 Karten aktualisiert, 0 neu, 0 entfernt/),
+    page.getByText(/aktualisiert: keine Änderungen, Lernstand bleibt erhalten/),
   ).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });

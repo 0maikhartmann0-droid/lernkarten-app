@@ -8,6 +8,7 @@ import { dayNumber } from '../srs/day';
 import { Rich } from './Rich';
 import { toAnkiTsv } from '../export/ankiTsv';
 import { exportFileName, toDeckFile } from '../export/deckJson';
+import { ClaudeExport } from './ClaudeExport';
 import { canShareFiles, downloadFile, shareFile } from './files';
 import { cardsHref, editHref, printHref, studyHref } from './routes';
 import { useToast } from './toast';
@@ -116,11 +117,14 @@ export function Cards({ deckId }: { deckId?: string }) {
             <a class="btn" href={printHref(deck.id)}>
               Druckansicht
             </a>
+            <ClaudeExport deck={deck} />
           </div>
           <p class="muted small">
             Die Deck-Datei enthält alle Änderungen aus der App und lässt sich hier oder auf einem
             anderen Gerät wieder importieren. Lernstände sind nicht enthalten – dafür gibt es das
-            Backup in den Einstellungen.
+            Backup in den Einstellungen. „Für Claude“ enthält zusätzlich eine Anleitung, die
+            Meldungen und den Lernstand; die Antwort von Claude fügst du in der Deckliste unter
+            „Antwort von Claude einfügen“ ein.
           </p>
         </details>
       )}

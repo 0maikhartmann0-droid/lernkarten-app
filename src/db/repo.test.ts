@@ -61,7 +61,13 @@ beforeEach(async () => {
 describe('Import', () => {
   it('legt Deck und Karten in Dateireihenfolge an', async () => {
     const plan = await applyImport(deckFile([{ id: 'a' }, { id: 'b' }]));
-    expect(plan).toEqual({ deckExists: false, added: 2, updated: 0, removed: 0, editedLost: 0 });
+    expect(plan).toMatchObject({
+      deckExists: false,
+      added: 2,
+      updated: 0,
+      removed: 0,
+      editedLost: 0,
+    });
     const [summary] = await deckSummaries(NOW);
     expect(summary).toMatchObject({ total: 2, due: 0, fresh: 2 });
     expect((await card('b')).order).toBe(1);
@@ -75,7 +81,15 @@ describe('Import', () => {
       deckFile([{ id: 'a', back: 'Korrigiert' }, { id: 'b' }, { id: 'c' }]),
     );
 
-    expect(plan).toEqual({ deckExists: true, added: 1, updated: 2, removed: 0, editedLost: 0 });
+    expect(plan).toMatchObject({
+      deckExists: true,
+      added: 1,
+      updated: 2,
+      changed: 1,
+      answerChanged: ['a'],
+      removed: 0,
+      editedLost: 0,
+    });
     expect((await card('a')).back).toBe('Korrigiert');
     expect(await db.states.get('test::a')).toEqual(before);
     expect(await db.cards.where('deckId').equals('test').count()).toBe(3);

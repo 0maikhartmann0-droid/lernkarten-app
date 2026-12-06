@@ -13,6 +13,7 @@ import { shuffle } from '../modes/quiz';
 import { dayNumber } from '../srs/day';
 import { dayOfIso, examText } from '../srs/exam';
 import { deckOverview, overviewLine, type ChapterInfo } from '../srs/overview';
+import { ClaudeExport } from './ClaudeExport';
 import { LearnRun, type BlockResult } from './LearnRun';
 import { cardsHref, studyHref } from './routes';
 import { loadSettings } from './settings';
@@ -279,6 +280,7 @@ export function DeckHome({ deckId }: { deckId: string }) {
         <a class="btn" href={cardsHref(deckId)}>
           Karten ansehen
         </a>
+        <ClaudeExport deck={data.deck} />
         <a class="btn quiet" href="#/">
           Zurück zu den Decks
         </a>

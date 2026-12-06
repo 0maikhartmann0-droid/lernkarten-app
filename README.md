@@ -108,15 +108,25 @@ Tastatur: 1–4 oder A–D wählt eine Antwort, R/F oder ←/→ bei Richtig/Fal
 
 Achtung: Ein erneuter Import derselben Deck-Datei ersetzt in der App geänderte oder angelegte Karten. Die App fragt vorher nach. Wer in der App pflegt, exportiert danach das Deck als JSON (siehe unten) und arbeitet mit dieser Datei weiter.
 
+## Deck mit Claude überarbeiten
+
+1. Deck-Seite → **Für Claude kopieren** (oder **Für Claude als Datei speichern**). Der Text enthält eine Anleitung für Claude, das Deck, die offenen Meldungen und den Lernstand.
+2. In den Chat mit Claude einfügen, Wunsch dazuschreiben („Meldungen umsetzen“, „Kapitel 4 ergänzen“).
+3. Claudes Antwort komplett kopieren → Deckliste → **Antwort von Claude einfügen**.
+4. Vorschau prüfen („+5 neu, 12 geändert, 2 entfernt, Lernstand bleibt erhalten“) → **Aktualisieren**.
+
+Karten mit gleicher ID behalten ihren Lernstand. Ändert sich die Antwort einer Karte, wird ihr Lernstand auf Wunsch zurückgesetzt (voreingestellt). Mehr dazu in [docs/CLAUDE-PROMPT-DECK-ERSTELLEN.md](docs/CLAUDE-PROMPT-DECK-ERSTELLEN.md).
+
 ## Exportieren, drucken, aus Anki/Quizlet holen
 
 Unter **Karten** → **Exportieren und drucken** an einem Deck:
 
-| Button            | Ergebnis                                                                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Deck-Datei (JSON) | `lernkarten-deck/v1` mit allen Änderungen aus der App – zum Weitergeben, für ein anderes Gerät, als Vorlage für Claude. Ohne Lernstände. |
-| Für Anki (TSV)    | `.txt` für Anki: Datei → Importieren, Notiztyp „Einfach“. Formeln erscheinen in Anki als MathJax. Bilder werden nicht mit exportiert.    |
-| Druckansicht      | Fragen und Antworten nebeneinander, optional nur Fragen als Übungsblatt. „Als PDF speichern“ im Druckdialog ergibt ein PDF.              |
+| Button            | Ergebnis                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deck-Datei (JSON) | `lernkarten-deck/v1` mit allen Änderungen aus der App – zum Weitergeben, für ein anderes Gerät, als Vorlage für Claude. Ohne Lernstände.       |
+| Für Anki (TSV)    | `.txt` für Anki: Datei → Importieren, Notiztyp „Einfach“. Formeln erscheinen in Anki als MathJax. Bilder werden nicht mit exportiert.          |
+| Für Claude        | Deck plus Anleitung, offene Meldungen und Lernstand – zum Überarbeiten mit Claude (siehe oben). Als Text in die Zwischenablage oder als Datei. |
+| Druckansicht      | Fragen und Antworten nebeneinander, optional nur Fragen als Übungsblatt. „Als PDF speichern“ im Druckdialog ergibt ein PDF.                    |
 
 **Import aus Anki oder Quizlet:**
 

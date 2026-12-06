@@ -47,6 +47,17 @@
 - Meldungen sind im Backup enthalten (ältere Backups ohne Meldungen lassen sich weiter einspielen) und werden beim Löschen des Decks mit gelöscht.
 - Tests: `src/db/repo.test.ts`, `src/db/backup.test.ts`, `e2e/melden.spec.ts`.
 
+### Neu: Deck mit Claude überarbeiten
+
+- **Für Claude kopieren** (Zwischenablage; wenn die gesperrt ist, erscheint der Text zum Markieren) und **Für Claude als Datei speichern** – auf der Deck-Seite und unter Karten → Exportieren.
+- Inhalt: gültiges `lernkarten-deck/v1` plus `anleitung` (7 Punkte: IDs behalten, neue IDs fortlaufend, Meldungen umsetzen, Lernstand nicht ändern, vollständiges Deck als ein Codeblock, Inhaltsregeln, Änderungsliste), `meldungen` (offene Meldungen) und `lernstand` (richtig/falsch, letzte Antwort, fällig, SM-2-Werte).
+- **Antwort von Claude einfügen** in der Deckliste: Die App sucht das Deck im Codeblock, Text drumherum stört nicht.
+- **Vorschau vor dem Aktualisieren:** „+5 neu, 12 geändert, 2 entfernt, Lernstand bleibt erhalten“, Hinweis auf entfernte Karten und in der App bearbeitete Karten, die überschrieben werden. Zwei Häkchen: Lernstand von Karten mit geänderter Antwort zurücksetzen (voreingestellt) und offene Meldungen als erledigt markieren (voreingestellt). Ändert sich nichts (dieselbe Datei noch einmal), entfällt die Vorschau.
+- **Lernstand aus der Datei:** Wird nur übernommen, wenn er neuer ist als der auf dem Gerät. So lässt sich der Lernstand auch zwischen Geräten mitnehmen, ohne ihn zurückzudrehen.
+- Behoben: Zwei übereinander offene Dialoge hatten dieselbe Titel-ID.
+- Doku: `docs/SCHEMA.md` (Vorschau, Felder `anleitung`/`meldungen`/`lernstand`), `docs/CLAUDE-PROMPT-DECK-ERSTELLEN.md` (Abschnitt „Deck mit Claude überarbeiten“), README.
+- Tests: `src/export/claude.test.ts`, `src/import/summary.test.ts`, `src/db/repo.test.ts`, `e2e/claude.spec.ts`.
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen
