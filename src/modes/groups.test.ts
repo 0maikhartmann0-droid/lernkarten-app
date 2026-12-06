@@ -68,16 +68,58 @@ describe('Rundenablauf', () => {
     expect(nextRound(second, new Set())).toBeNull();
   });
 
-  it('wiederholt falsche Auswahl und schickt falsch Getipptes zurück zur Auswahl', () => {
+  const ids = (round: ReturnType<typeof nextRound>) =>
+    round && [round.stage, round.items.map((i) => i.card.id)];
+
+  it('wiederholt falsche Auswahl sofort noch einmal als Auswahl', () => {
     const first = startRounds(items)!;
     const again = nextRound(first, new Set([deck[1]!.key]))!;
-    expect([again.stage, again.items.map((i) => i.card.id)]).toEqual(['auswahl', [deck[1]!.id]]);
+    expect(ids(again)).toEqual(['auswahl', [deck[1]!.id]]);
     const typing = nextRound(again, new Set())!;
     expect([typing.stage, typing.items.length]).toEqual(['tippen', 4]);
-    const back = nextRound(typing, new Set([deck[2]!.key]))!;
-    expect([back.stage, back.items.map((i) => i.card.id)]).toEqual(['auswahl', [deck[2]!.id]]);
-    const last = nextRound(back, new Set())!;
-    expect([last.stage, last.items.map((i) => i.card.id)]).toEqual(['tippen', [deck[2]!.id]]);
+  });
+
+  it('lässt falsch Getipptes wieder tippen, nicht auswählen', () => {
+    const typing = nextRound(startRounds(items)!, new Set())!;
+    const again = nextRound(typing, new Set([deck[2]!.key]))!;
+    expect(ids(again)).toEqual(['tippen', [deck[2]!.id]]);
+    expect(nextRound(again, new Set())).toBeNull();
+  });
+
+  it('gibt erst nach zweimal falsch Tippen einmal Auswahl als Hilfe, dann wieder Tippen', () => {
+    const typing = nextRound(startRounds(items)!, new Set())!;
+    const wrong = new Set([deck[2]!.key, deck[3]!.key]);
+    const second = nextRound(typing, wrong)!;
+    expect(ids(second)).toEqual(['tippen', [deck[2]!.id, deck[3]!.id]]);
+    // c2 ist jetzt richtig, c3 zum zweiten Mal in Folge falsch
+    const help = nextRound(second, new Set([deck[3]!.key]))!;
+    expect(ids(help)).toEqual(['hilfe', [deck[3]!.id]]);
+    expect(countsForSchedule(help, deck[3]!.key)).toBe(false);
+    const after = nextRound(help, new Set())!;
+    expect(ids(after)).toEqual(['tippen', [deck[3]!.id]]);
+    // Nach der Hilfe zählt ein Fehler wieder als erster: erst Tippen, keine Hilfe
+    expect(ids(nextRound(after, new Set([deck[3]!.key])))).toEqual(['tippen', [deck[3]!.id]]);
+  });
+
+  it('zählt die Fehler je Karte', () => {
+    const typing = nextRound(startRounds(items)!, new Set())!;
+    const once = nextRound(typing, new Set([deck[0]!.key, deck[1]!.key]))!;
+    const twice = nextRound(once, new Set([deck[1]!.key]))!;
+    expect(ids(twice)).toEqual(['hilfe', [deck[1]!.id]]);
+  });
+
+  it('wiederholt eine falsche Hilfe-Auswahl, bevor wieder getippt wird', () => {
+    const typing = nextRound(startRounds(items)!, new Set())!;
+    const k = new Set([deck[0]!.key]);
+    const help = nextRound(nextRound(typing, k)!, k)!;
+    expect(ids(nextRound(help, k))).toEqual(['hilfe', [deck[0]!.id]]);
+  });
+
+  it('tippt ohne passende Auswahlantworten weiter, auch nach zwei Fehlern', () => {
+    const alone = card({ id: 'z', back: 'Holzfeuchte' });
+    const first = startRounds([planItem(alone, [alone], () => 0)])!;
+    const k = new Set([alone.key]);
+    expect(ids(nextRound(nextRound(first, k)!, k))).toEqual(['tippen', ['z']]);
   });
 
   it('zählt die Auswahl nicht für die Lernplanung, wenn danach getippt wird', () => {

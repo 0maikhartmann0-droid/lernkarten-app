@@ -61,7 +61,7 @@ Wichtig: Decks und Lernfortschritt liegen **nur in diesem Browser auf diesem Ger
 
 ## Lernen in 10er-Gruppen
 
-Deck → **10er-Gruppen**. Das Deck ist in Gruppen von etwa zehn Karten geteilt. Jede Gruppe läuft erst als Multiple Choice, danach tippst du dieselben Antworten ein. Falsches kommt wieder, lange Antworten bewertest du selbst. Änderungen im Einzelnen: [AENDERUNGEN.md](AENDERUNGEN.md).
+Deck → **10er-Gruppen**. Das Deck ist in Gruppen von etwa zehn Karten geteilt. Jede Gruppe läuft erst als Multiple Choice, danach tippst du dieselben Antworten ein. Falsch Getipptes tippst du am Ende der Runde noch einmal; erst nach zwei Fehlern in Folge gibt es einmal Multiple Choice als Hilfe. Lange Antworten bewertest du selbst. Änderungen im Einzelnen: [AENDERUNGEN.md](AENDERUNGEN.md).
 
 ## Quiz
 

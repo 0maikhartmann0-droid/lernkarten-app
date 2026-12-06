@@ -287,6 +287,12 @@ export function QuizRunner(props: Props) {
               <div class="card solution">
                 <Rich text={question.back} class="face" />
               </div>
+              {explain && (
+                <div class="explain">
+                  <span class="eyebrow">Erklärung</span>
+                  <Rich text={explain} />
+                </div>
+              )}
               <div class="options two" role="group" aria-label="Wusstest du es?">
                 <button
                   type="button"

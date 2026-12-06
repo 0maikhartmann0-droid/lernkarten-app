@@ -20,6 +20,8 @@ import { useLive } from './useLive';
 
 interface Run {
   group: Group;
+  /** Vorige Runde, für den Text der Zwischenseite */
+  previous: Round | null;
   /** Zählt die Runden, damit jede frisch beginnt */
   step: number;
   round: Round;
@@ -31,7 +33,21 @@ interface Run {
 }
 
 // Kurz halten: Oben ist auf dem Handy nur wenig Platz.
-const STAGE_LABEL = { auswahl: 'Auswahl', tippen: 'Tippen' } as const;
+const STAGE_LABEL = { auswahl: 'Auswahl', tippen: 'Tippen', hilfe: 'Hilfe' } as const;
+
+/** Überschrift und Hinweis der Zwischenseite vor einer Runde. */
+function introText(round: Round, previous: Round): { title: string; hint: string } {
+  if (round.stage === 'hilfe')
+    return {
+      title: 'Kleine Hilfe: auswählen',
+      hint: 'zweimal falsch getippt – danach tippst du sie wieder ein',
+    };
+  if (round.stage === 'auswahl')
+    return { title: 'Noch einmal auswählen', hint: 'die waren noch nicht richtig' };
+  if (previous.stage === 'auswahl')
+    return { title: 'Jetzt eintippen', hint: 'dieselben Karten, ohne Auswahl' };
+  return { title: 'Noch einmal eintippen', hint: 'die waren noch nicht richtig' };
+}
 
 /** Gruppenübersicht → Auswahlrunde → Tipprunde → nächste Gruppe. */
 export function Groups({ deckId }: { deckId: string }) {
@@ -69,6 +85,7 @@ export function Groups({ deckId }: { deckId: string }) {
     setRun({
       group,
       step: 0,
+      previous: null,
       round,
       questions: roundQuestions(round, Math.random),
       intro: false,
@@ -89,6 +106,7 @@ export function Groups({ deckId }: { deckId: string }) {
     setRun({
       ...current,
       step: current.step + 1,
+      previous: current.round,
       round,
       questions: roundQuestions(round, Math.random),
       intro: true,
@@ -123,14 +141,13 @@ export function Groups({ deckId }: { deckId: string }) {
 
   if (run) {
     const count = run.questions.length;
+    const intro = introText(run.round, run.previous ?? run.round);
     return (
       <section class="page stack">
         <p class="eyebrow">Gruppe {run.group.number}</p>
-        <h1>{run.round.stage === 'tippen' ? 'Jetzt eintippen' : 'Noch einmal auswählen'}</h1>
+        <h1>{intro.title}</h1>
         <p>
-          {count === 1 ? '1 Frage' : `${count} Fragen`}
-          {run.round.stage === 'tippen' && ' – dieselben Karten, ohne Auswahl'}
-          {run.round.stage === 'auswahl' && ' – die waren noch nicht richtig'}
+          {count === 1 ? '1 Frage' : `${count} Fragen`} – {intro.hint}
         </p>
         <button
           class="btn primary big"

@@ -68,13 +68,19 @@ export interface Item {
   type: Question | null;
 }
 
-export type Stage = 'auswahl' | 'tippen';
+/** auswahl: erste Runde · tippen: Eintippen · hilfe: Auswahl nach zweimal falsch Tippen */
+export type Stage = 'auswahl' | 'tippen' | 'hilfe';
+
+/** Nach so vielen Tippfehlern in Folge kommt die Karte einmal als Auswahl (Hilfe). */
+export const MISSES_BEFORE_HELP = 2;
 
 export interface Round {
   stage: Stage;
   items: Item[];
-  /** Alle Karten, die noch durch beide Runden müssen */
+  /** Karten, die nach dieser Runde (noch) getippt werden */
   cycle: Item[];
+  /** Falsch Getipptes in Folge je Karte */
+  misses: ReadonlyMap<string, number>;
 }
 
 export function planItem(card: Card, deckCards: readonly Card[], random: () => number): Item {
@@ -109,31 +115,47 @@ function typingQuestion(card: Card): Question | null {
 
 /** Erste Runde für die Karten, null, wenn nichts abzufragen ist. */
 export function startRounds(cycle: Item[]): Round | null {
+  const misses = new Map<string, number>();
   const choosing = cycle.filter((i) => i.choose);
-  if (choosing.length > 0) return { stage: 'auswahl', items: choosing, cycle };
-  return typingRound(cycle);
+  if (choosing.length > 0) return { stage: 'auswahl', items: choosing, cycle, misses };
+  return typingRound(cycle, misses);
 }
 
 /**
- * Was auf eine Runde folgt. Falsches aus der Auswahl kommt gleich noch einmal. Falsches aus der
- * Tipprunde beginnt wieder bei der Auswahl.
+ * Was auf eine Runde folgt:
+ * - Falsches aus einer Auswahl (auch der Hilfe) kommt gleich noch einmal als Auswahl.
+ * - Falsch Getipptes kommt am Ende der Tipprunde noch einmal zum Tippen.
+ * - Erst nach MISSES_BEFORE_HELP Fehlern in Folge kommt eine Karte einmal als Auswahl (Hilfe),
+ *   danach wird sie wieder getippt; der Zähler beginnt dann von vorn.
  */
 export function nextRound(round: Round, wrongKeys: ReadonlySet<string>): Round | null {
   const wrong = round.items.filter((i) => wrongKeys.has(i.card.key));
-  if (round.stage === 'tippen') return wrong.length > 0 ? startRounds(wrong) : null;
-  if (wrong.length > 0) return { stage: 'auswahl', items: wrong, cycle: round.cycle };
-  return typingRound(round.cycle);
+  if (round.stage === 'tippen') {
+    if (wrong.length === 0) return null;
+    const misses = new Map<string, number>();
+    for (const item of wrong) misses.set(item.card.key, (round.misses.get(item.card.key) ?? 0) + 1);
+    const help = wrong.filter((i) => i.choose && misses.get(i.card.key)! >= MISSES_BEFORE_HELP);
+    if (help.length > 0) return { stage: 'hilfe', items: help, cycle: wrong, misses };
+    return typingRound(wrong, misses);
+  }
+  if (wrong.length > 0) return { ...round, items: wrong };
+  if (round.stage === 'hilfe') {
+    const misses = new Map(round.misses);
+    for (const item of round.items) misses.delete(item.card.key);
+    return typingRound(round.cycle, misses);
+  }
+  return typingRound(round.cycle, round.misses);
 }
 
-function typingRound(cycle: Item[]): Round | null {
+function typingRound(cycle: Item[], misses: ReadonlyMap<string, number>): Round | null {
   const items = cycle.filter((i) => i.type);
-  return items.length > 0 ? { stage: 'tippen', items, cycle } : null;
+  return items.length > 0 ? { stage: 'tippen', items, cycle, misses } : null;
 }
 
 /** Die Fragen einer Runde in neuer Reihenfolge, Antwortmöglichkeiten neu gemischt. */
 export function roundQuestions(round: Round, random: () => number): Question[] {
   return shuffle(round.items, random).map((item) =>
-    round.stage === 'auswahl' ? reshuffle(item.choose!, random) : item.type!,
+    round.stage === 'tippen' ? item.type! : reshuffle(item.choose!, random),
   );
 }
 

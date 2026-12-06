@@ -62,11 +62,22 @@ test('Gruppe läuft erst als Auswahl, dann zum Eintippen; Falsches kommt wieder'
     await next(page);
   }
 
-  // Die eine falsche Karte: wieder erst auswählen, dann tippen.
-  await expect(page.getByRole('heading', { name: 'Noch einmal auswählen' })).toBeVisible();
+  // Die falsch getippte Karte kommt wieder zum Tippen, nicht als Auswahl.
+  await expect(page.getByRole('heading', { name: 'Noch einmal eintippen' })).toBeVisible();
   await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.locator('.study-title')).toHaveText('Tippen 1/1');
+  await page.getByLabel('Deine Antwort').fill('wieder falsch');
+  await page.getByRole('button', { name: 'Prüfen' }).click();
+  await expect(page.locator('.solution-line')).toContainText('Lösung:');
+  await next(page);
+
+  // Zweimal in Folge falsch: einmal Auswahl als Hilfe, danach wieder tippen.
+  await expect(page.getByRole('heading', { name: 'Kleine Hilfe: auswählen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.locator('.study-title')).toHaveText('Hilfe 1/1');
   await page.locator('.option', { hasText: await answerFor(page) }).click();
   await next(page);
+  await expect(page.getByRole('heading', { name: 'Noch einmal eintippen' })).toBeVisible();
   await page.getByRole('button', { name: 'Weiter' }).click();
   await page.getByLabel('Deine Antwort').fill(await answerFor(page));
   await page.getByRole('button', { name: 'Prüfen' }).click();

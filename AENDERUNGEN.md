@@ -1,5 +1,17 @@
 # Änderungslog
 
+## 2026-12-06 – Weiterentwicklung (Branch `weiterentwicklung-dez`)
+
+### Behoben: Nach falschem Eintippen kam wieder Multiple Choice
+
+- Ursache: `nextRound()` in `src/modes/groups.ts` schickte falsch getippte Karten über `startRounds()` zurück in eine Auswahlrunde.
+- Jetzt: Falsch Getipptes (auch „Nicht gewusst“) kommt am Ende der Tipprunde **noch einmal zum Tippen**, neu gemischt.
+- Erst nach **zwei Fehlern in Folge** beim Tippen kommt die Karte **einmal als Auswahl (Hilfe)**, danach wieder zum Tippen. Der Zähler beginnt nach der Hilfe von vorn. Die Hilfe zählt nicht für die Lernplanung.
+- Karten ohne passende Auswahlantworten werden weiter getippt.
+- Nach einer falschen Antwort stehen Lösung und Erklärung (`explain`) da; bei selbst bewerteten Karten steht die Erklärung jetzt schon beim Aufdecken unter der Lösung.
+- Zwischenseiten: „Jetzt eintippen“, „Noch einmal eintippen“, „Kleine Hilfe: auswählen“, „Noch einmal auswählen“.
+- Tests: `src/modes/groups.test.ts` (Ablauf, Hilfe, Zähler), `e2e/gruppen.spec.ts` (falsch – falsch – Hilfe – Tippen).
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen
@@ -7,7 +19,7 @@
 - An jedem Deck gibt es den Button **10er-Gruppen**. Der bisherige Button **Lernen** (Karteikarten) bleibt unverändert.
 - Das Deck wird in Gruppen von etwa 10 Karten geteilt (höchstens 12; 14 Karten ergeben 7 + 7). Haben Karten ein Feld `chapter`, werden Kapitel nicht gemischt.
 - Runde 1: **Multiple Choice**. Falsche Karten kommen sofort noch einmal.
-- Runde 2: dieselben Karten **eintippen**. Was falsch war, beginnt wieder bei Multiple Choice.
+- Runde 2: dieselben Karten **eintippen**. Was falsch war, beginnt wieder bei Multiple Choice. _(Geändert am 06.12.2026, siehe oben.)_
 - Lange Antworten (Sätze, Formeln, Listen) werden in Runde 2 nicht getippt: erst selbst formulieren, dann Lösung zeigen und „Gewusst / Nicht gewusst“ wählen.
 - Richtig/Falsch-Karten sind nach Runde 1 fertig, Lückentexte kommen nur in Runde 2.
 - Status je Gruppe: Neu, Noch üben, Gelernt, dazu die Zahl fälliger Karten.

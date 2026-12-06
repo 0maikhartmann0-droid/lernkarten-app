@@ -96,4 +96,5 @@ Im Lernmodus werden alle fünf Kartentypen als Karteikarte gelernt (Frage → au
 - **Kein eigener Speicherstand:** Der Status einer Gruppe ergibt sich aus den Lernständen der Karten. Wer mittendrin aufhört, beginnt die Gruppe wieder bei der Auswahl.
 - **Für die Lernplanung zählt das Eintippen** (bei Karten ohne Tipprunde die Auswahl). Richtiges Wiedererkennen allein gilt nicht als gelernt.
 - **Lange Antworten** werden nicht wörtlich getippt, sondern selbst bewertet.
+- **Falsch Getipptes wird wieder getippt** (am Ende der Tipprunde, neu gemischt), nicht wieder ausgewählt: Wiedererkennen ist leichter als Abrufen, ein Rückfall auf Multiple Choice würde den Fehler überdecken. Erst nach **zwei Fehlern in Folge** kommt die Karte einmal als Auswahl (Hilfe), danach wieder zum Tippen; die Hilfe zählt nicht für die Lernplanung. (06.12.2026)
 - **Tageslimit:** Eine Gruppe wird immer vollständig gelernt, auch über das Limit für neue Karten hinaus.
