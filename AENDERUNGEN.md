@@ -76,6 +76,30 @@
 - Doku: Regel für Bilder in `docs/CLAUDE-PROMPT-DECK-ERSTELLEN.md` (Punkt 11), `docs/SCHEMA.md`, README.
 - Tests: `src/import/imageSize.test.ts`, `src/import/images.test.ts`, `src/import/validation.test.ts`, `src/export/export.test.ts`, `e2e/bilder.spec.ts`.
 
+### Geprüft (06.12.2026)
+
+- `npm run lint` ohne Befund, `npm test`: 214 Tests bestanden (1 übersprungen), `npm run build` ohne Fehler, Playwright (Edge): 18 Tests bestanden.
+- Screenshots Handy (390 × 780) und Desktop (1280 × 860): Deckliste, Deck-Seite, Lernrunde, Hörmodus – kein horizontales Scrollen, Kopfzeile in der Runde einzeilig.
+- Hörmodus zusätzlich mit echter Sprachausgabe (Edge, Microsoft-Stimmen de-DE) ausprobiert: Frage → Denkpause → Antwort.
+- Bundle: Haupt-JS 569,3 → 573,2 kB (gzip 181,3 → 182,8 kB) für Punkte 6–8 zusammen; Hörmodus als eigener Chunk 15,4 kB (gzip 6,4 kB).
+
+### Bewertet, noch nicht gebaut: weitere Ideen
+
+Aufwand: S = bis ein halber Tag, M = ein bis zwei Tage, L = mehr. Nutzen bezogen auf Maiks Lernen für die Technikerprüfung.
+
+| Idee                            | Aufwand | Nutzen      | Bewertung                                                                                                                                                                                                                                                                                        |
+| ------------------------------- | ------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spickzettel-Ansicht pro Kapitel | S       | mittel      | Druckansicht gibt es schon; Filter auf ein Kapitel und kompaktes Layout (Frage – Antwort in einer Zeile). Gut als letzter Blick vor der Prüfung, aber passiv – ersetzt kein Abrufen.                                                                                                             |
+| 10-Minuten-Tagesziel mit Serie  | S–M     | hoch        | Lernzeit lässt sich aus den Zeitstempeln der Antworten schätzen; Ziel und Serie auf der Deckliste. Eine echte tägliche **Erinnerung** geht ohne Server nicht verlässlich (Benachrichtigungen mit Zeitplan sind nicht standardisiert) – machbar ist ein Kalendereintrag (.ics) zum Herunterladen. |
+| Sicherheit abfragen             | S–M     | mittel–hoch | Nach richtiger Antwort „sicher / geraten“. Geraten zählt wie knapp richtig (kürzerer Abstand). Deckt Zufallstreffer bei Multiple Choice auf. Ein Tipp mehr pro Karte – nur in den Runden, nicht im Wiederholen.                                                                                  |
+| Eselsbrücke (Feld `mnemonic`)   | S       | mittel      | Optionales Feld, wird nach einer falschen Antwort gezeigt. Wenig Code (Feld, Editor, Export, Prompt). Nutzen vor allem bei Zahlen und Listen.                                                                                                                                                    |
+| „Warum?“-Fragen                 | S       | hoch        | Überwiegend Inhalt: Regel im Claude-Prompt („zu jedem Kapitel einige Warum-Karten“); in der App reicht es, bei richtiger Antwort die Erklärung als „Warum?“ aufklappbar zu machen. Fördert Verständnis statt Auswendiglernen.                                                                    |
+| Reihenfolge-Karten              | M–L     | hoch        | Neuer Kartentyp (z. B. Leistungsphasen, Bauablauf, Schichtaufbau). Braucht Sortier-Bedienung für Touch und Tastatur, Prüfung, Hörmodus-Text, Export. Lohnt sich, weil solche Fragen in der Prüfung häufig sind.                                                                                  |
+| Erst raten, dann lernen         | S       | mittel      | Neue Karten zuerst einmal ohne Vorwissen raten lassen (Pretesting), dann normal lernen. Technisch klein (eine Runde vor „Auswahl“), bei Normwerten aber eher frustrierend – nur als abschaltbare Option.                                                                                         |
+| Zuordnungs-Karten               | M–L     | mittel      | Neuer Kartentyp (Begriff ↔ Definition, Baustoff ↔ Kennwert) mit Antipp-Paaren. Vieles davon decken Multiple Choice mit guten falschen Antworten schon ab.                                                                                                                                        |
+
+**Vorgeschlagene Reihenfolge:** 1. Spickzettel pro Kapitel → 2. Tagesziel mit Serie (+ .ics-Erinnerung) → 3. „Warum?“-Fragen und Eselsbrücke zusammen (beides Felder/Prompt) → 4. Sicherheit abfragen → 5. Reihenfolge-Karten → 6. Erst raten, dann lernen (als Option) → 7. Zuordnungs-Karten. Begründung: erst das, was wenig kostet und sofort vor der Prüfung hilft; die neuen Kartentypen zuletzt, weil sie jede Ansicht (Lernen, Quiz, Hören, Editor, Export) berühren.
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen

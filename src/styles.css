@@ -1815,8 +1815,11 @@ kbd {
 }
 .listen-controls {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-columns: auto 1fr auto;
   gap: 0.5rem;
+}
+.listen-controls .btn {
+  white-space: nowrap;
 }
 .listen-controls .big {
   grid-row: 1;
