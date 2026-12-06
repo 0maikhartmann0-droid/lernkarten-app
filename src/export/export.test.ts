@@ -66,6 +66,22 @@ describe('Export als Deck-JSON', () => {
   });
 });
 
+describe('Export: „Was fehlt im Bild?“', () => {
+  it('schreibt imageHide mit und liest es wieder ein', () => {
+    const { deck, cards } = exampleDeck();
+    const card = {
+      ...cards[0]!,
+      image: 'data:image/png;base64,AAAA',
+      imageHide: [10, 20, 30, 40] as [number, number, number, number],
+    };
+    const file = JSON.parse(JSON.stringify(toDeckFile(deck, [card])));
+    expect(file.cards[0].imageHide).toEqual([10, 20, 30, 40]);
+    const again = validateDeck(file);
+    if (!again.ok) throw new Error(again.errors.join(String.fromCharCode(10)));
+    expect(again.value.cards[0]!.imageHide).toEqual([10, 20, 30, 40]);
+  });
+});
+
 describe('Export für Anki', () => {
   it('schreibt Kopfzeilen und eine Zeile pro Karte mit Tags', () => {
     const { cards } = exampleDeck();

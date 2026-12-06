@@ -15,6 +15,7 @@ export function toJsonCard(card: CardContent): Record<string, unknown> {
   if (card.tags.length > 0) json.tags = card.tags;
   if (card.source) json.source = card.source;
   if (card.image) json.image = card.image;
+  if (card.image && card.imageHide) json.imageHide = card.imageHide;
   if (card.chapter) json.chapter = card.chapter;
   if (card.distractors?.length) json.distractors = card.distractors;
   return json;

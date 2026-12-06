@@ -12,10 +12,10 @@ import {
   type ImportPlan,
 } from '../db/repo';
 import { importSummary } from '../import/summary';
-import { imageName, resolveImages } from '../import/images';
+import { imageName, resolveImages, shrinkCardImages } from '../import/images';
 import { parseTabular } from '../import/tabular';
 import { parseDeckJson, validateDeck, type ValidationResult } from '../import/validation';
-import { imageToDataUri, isImageFile } from './files';
+import { imageToDataUri, isImageFile, shrinkDataUri } from './files';
 import { cardsHref, deckHref, editHref, quizHref, statsHref, studyHref } from './routes';
 import { loadSettings } from './settings';
 import { Modal } from './Modal';
@@ -65,7 +65,15 @@ export function DeckList() {
   const importResult = useCallback(
     async (file: string, result: ValidationResult): Promise<Problem | undefined> => {
       if (!result.ok) return { file, errors: result.errors };
-      const valid = result.value;
+      // Eingebettete Bilder auf höchstens 1200 px verkleinern, bevor sie gespeichert werden
+      const images = await shrinkCardImages(result.value.cards, shrinkDataUri);
+      const valid = { ...result.value, cards: images.cards };
+      if (images.shrunk > 0) {
+        valid.warnings = [
+          ...valid.warnings,
+          `${images.shrunk} Bild(er) auf höchstens 1200 px verkleinert, um Speicher zu sparen.`,
+        ];
+      }
       const plan = await planImport(valid);
       let options: ImportOptions = {};
       // Vorhandenes Deck: erst zeigen, was sich ändert (Vorschau), dann aktualisieren.

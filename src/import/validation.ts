@@ -1,4 +1,5 @@
 import { CARD_TYPES, type CardContent, type CardType } from '../db/types';
+import { tooManyImages } from './imageSize';
 import { hasCloze } from '../modes/cloze';
 import { isoDate } from '../srs/day';
 import { dayOfIso } from '../srs/exam';
@@ -226,6 +227,13 @@ function readCards(raw: unknown, errors: string[], warnings: string[]): CardCont
     cards.push({ ...card, id });
   });
 
+  const withImage = cards.filter((c) => c.image).length;
+  if (tooManyImages(withImage, cards.length)) {
+    warnings.push(
+      `${withImage} von ${cards.length} Karten haben ein Bild. Bilder nur bei klarem Lerngewinn einsetzen, höchstens etwa jede 10. Karte – sie kosten Speicher auf dem Gerät.`,
+    );
+  }
+
   if (withoutId > 0) {
     warnings.push(
       `${withoutId} Karte(n) ohne "id": Die App leitet die ID aus Typ und Frage ab. Wird die Frage später geändert, beginnt der Lernfortschritt dieser Karte neu.`,
@@ -240,6 +248,34 @@ function readId(raw: unknown): string | undefined | null {
   if (typeof raw === 'number' && Number.isFinite(raw)) return String(raw);
   if (isText(raw)) return raw.trim();
   return null;
+}
+
+/** "imageHide": [x, y, Breite, Höhe] in Prozent, nur zusammen mit "image". */
+function readImageHide(
+  raw: unknown,
+  image: string | undefined,
+  label: string,
+  errors: string[],
+): [number, number, number, number] | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  const numbers =
+    Array.isArray(raw) &&
+    raw.length === 4 &&
+    raw.every((n) => typeof n === 'number' && Number.isFinite(n))
+      ? (raw as number[])
+      : undefined;
+  const [x, y, w, h] = numbers ?? [];
+  if (!numbers || x! < 0 || y! < 0 || w! <= 0 || h! <= 0 || x! + w! > 100.5 || y! + h! > 100.5) {
+    errors.push(
+      `${label}: Feld "imageHide" muss [x, y, Breite, Höhe] in Prozent des Bildes sein (0–100), z. B. [40, 20, 25, 15]. Gefunden: ${JSON.stringify(raw)}.`,
+    );
+    return undefined;
+  }
+  if (!image) {
+    errors.push(`${label}: Feld "imageHide" braucht ein Bild im Feld "image".`);
+    return undefined;
+  }
+  return [x!, y!, w!, h!];
 }
 
 export type CardCheck =
@@ -274,6 +310,7 @@ function readCard(raw: Json, label: string, errors: string[]): Omit<CardContent,
   const source = optionalText(raw, 'source', label, errors);
   const image = optionalText(raw, 'image', label, errors);
   const chapter = optionalText(raw, 'chapter', label, errors);
+  const imageHide = readImageHide(raw.imageHide, image, label, errors);
   const distractors = readDistractors(raw.distractors, label, errors);
   const tags = readTags(raw.tags, label, errors);
 
@@ -289,6 +326,7 @@ function readCard(raw: Json, label: string, errors: string[]): Omit<CardContent,
   if (explain) card.explain = explain;
   if (source) card.source = source;
   if (image) card.image = image;
+  if (imageHide) card.imageHide = imageHide;
   if (chapter) card.chapter = chapter.trim();
   if (distractors.length > 0 && (type === 'basic' || type === 'typed')) {
     card.distractors = distractors;

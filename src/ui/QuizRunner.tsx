@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { CardImage } from './CardImage';
 import type { Card } from '../db/types';
 import { choiceLabel } from '../modes/flashcards';
 import { shortcutChoice } from '../modes/keys';
@@ -251,9 +252,7 @@ export function QuizRunner(props: Props) {
         ) : (
           <Rich text={question.prompt} class="face" />
         )}
-        {question.card.image?.startsWith('data:image/') && (
-          <img class="card-image" src={question.card.image} alt="" />
-        )}
+        <CardImage card={question.card} revealed={check !== null || revealed} />
       </article>
 
       {question.kind === 'choice' && (

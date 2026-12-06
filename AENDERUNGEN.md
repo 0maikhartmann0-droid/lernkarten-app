@@ -68,6 +68,14 @@
 - **Bundle-Größe:** Der Hörmodus ist ein eigener Chunk, der erst beim Öffnen geladen wird (vom Service Worker trotzdem offline vorgehalten): `Listen-*.js` 15,4 kB (gzip 6,4 kB). Das Haupt-Bundle wächst um 0,9 kB (gzip 0,3 kB, 569,3 → 570,3 kB), das CSS um 0,6 kB.
 - Tests: `src/listen/speech.test.ts`, `src/listen/narrator.test.ts`, `e2e/hoeren.spec.ts` (mit simulierter Sprachausgabe).
 
+### Neu: Bilder verkleinern und „Was fehlt im Bild?“
+
+- **Verkleinern beim Import:** Eingebettete Bilder (data-URIs im Deck-JSON) und mitgewählte Bilddateien werden auf höchstens 1200 px Kantenlänge gebracht und als WebP gespeichert, ohne WebP-Unterstützung als JPEG auf weißem Grund. Bisher wurde nur im Editor verkleinert (auf 1600 px) und nur bei Dateien über 300 kB. SVG und GIF bleiben unverändert. Der Import meldet, wie viele Bilder verkleinert wurden.
+- **„Was fehlt im Bild?“:** Neues optionales Kartenfeld `imageHide` = `[x, y, Breite, Höhe]` in Prozent. Der Bereich ist beim Lernen (Karteikarten, Runden, Quiz) mit „?“ verdeckt und wird mit der Lösung aufgedeckt und umrandet. Im Editor als Feld unter dem Bild. Export und Re-Import nehmen das Feld mit; alte Decks ohne das Feld bleiben gültig.
+- **Warnung bei vielen Bildern:** mehr als etwa jede 10. Karte mit Bild (und mehr als zwei Bilder) → Hinweis beim Import.
+- Doku: Regel für Bilder in `docs/CLAUDE-PROMPT-DECK-ERSTELLEN.md` (Punkt 11), `docs/SCHEMA.md`, README.
+- Tests: `src/import/imageSize.test.ts`, `src/import/images.test.ts`, `src/import/validation.test.ts`, `src/export/export.test.ts`, `e2e/bilder.spec.ts`.
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen

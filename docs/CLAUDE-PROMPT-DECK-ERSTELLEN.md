@@ -45,6 +45,7 @@ Bei "basic" und "typed" immer: "distractors": [3 falsche Antworten] für Multipl
 8. Formeln immer in LaTeX: im Text $...$, abgesetzt $$...$$. Einheiten als normaler Text, z. B. W/(m²·K).
 9. Mischung: etwa 50 % basic, 20 % mc, 10 % tf, 10 % cloze, 10 % typed. Wichtige Fakten dürfen in zwei verschiedenen Typen vorkommen.
 10. Sprache: Deutsch, Fachbegriffe wie in meiner Zusammenfassung.
+11. Bilder ("image") nur, wenn das Bild selbst gelernt werden muss (Detail, Skizze, Bauteil erkennen) – höchstens etwa jede 10. Karte. Kein Bild als Dekoration. Als Bild nur einen relativen Pfad zu einer Datei angeben, die in meiner Zusammenfassung vorkommt (z. B. "bilder/abb3.png"), nie eine Bild-URL aus dem Internet. Für „Was fehlt im Bild?“: Frage "Was fehlt im Bild?", Antwort das verdeckte Teil, dazu "imageHide": [x, y, Breite, Höhe] in Prozent von links oben.
 
 ## Regeln für gültiges JSON
 - IDs fortlaufend: "c001", "c002", … – jede ID nur einmal.

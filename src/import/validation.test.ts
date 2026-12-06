@@ -163,3 +163,36 @@ describe('checkCard', () => {
     });
   });
 });
+
+describe('Bilder: „Was fehlt im Bild?“ und Anteil', () => {
+  const img = 'data:image/png;base64,AAAA';
+
+  it('übernimmt imageHide zusammen mit einem Bild', () => {
+    const value = valueOf(file([{ ...basic, image: img, imageHide: [40, 20, 25, 15] }]));
+    expect(value.cards[0]!.imageHide).toEqual([40, 20, 25, 15]);
+  });
+
+  it('meldet ungültiges imageHide oder eines ohne Bild', () => {
+    expect(errorsOf(file([{ ...basic, image: img, imageHide: [80, 0, 30, 10] }]))[0]).toContain(
+      '"imageHide" muss [x, y, Breite, Höhe]',
+    );
+    expect(errorsOf(file([{ ...basic, image: img, imageHide: '40,20' }]))[0]).toContain(
+      'imageHide',
+    );
+    expect(errorsOf(file([{ ...basic, imageHide: [1, 1, 10, 10] }]))[0]).toContain(
+      'braucht ein Bild',
+    );
+  });
+
+  it('warnt, wenn mehr als etwa jede 10. Karte ein Bild hat', () => {
+    const cards = Array.from({ length: 10 }, (_, i) => ({
+      ...basic,
+      id: `c${i}`,
+      front: `Frage ${i}?`,
+      ...(i < 3 ? { image: img } : {}),
+    }));
+    expect(valueOf(file(cards)).warnings.join(' ')).toContain('3 von 10 Karten haben ein Bild');
+    cards[2] = { ...basic, id: 'c2', front: 'Frage 2?' };
+    expect(valueOf(file(cards)).warnings.join(' ')).not.toContain('haben ein Bild');
+  });
+});

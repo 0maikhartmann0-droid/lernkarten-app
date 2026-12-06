@@ -34,3 +34,31 @@ export function resolveImages(
   });
   return { cards: resolved, missing };
 }
+
+/**
+ * Verkleinert alle eingebetteten Bilder (data-URIs) mit der übergebenen Funktion. Gleiche Bilder
+ * werden nur einmal verarbeitet; ein Fehler lässt das Bild unverändert.
+ */
+export async function shrinkCardImages<T extends { image?: string }>(
+  cards: readonly T[],
+  shrink: (uri: string) => Promise<string>,
+): Promise<{ cards: T[]; shrunk: number }> {
+  const done = new Map<string, Promise<string>>();
+  let shrunk = 0;
+  const result = await Promise.all(
+    cards.map(async (card) => {
+      const uri = card.image;
+      if (!uri?.startsWith('data:image/')) return card;
+      let pending = done.get(uri);
+      if (!pending) {
+        pending = shrink(uri).catch(() => uri);
+        done.set(uri, pending);
+      }
+      const small = await pending;
+      if (small === uri) return card;
+      shrunk++;
+      return { ...card, image: small };
+    }),
+  );
+  return { cards: result, shrunk };
+}

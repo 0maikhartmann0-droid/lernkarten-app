@@ -34,6 +34,11 @@ export interface CardContent {
   tags: string[];
   source?: string;
   image?: string;
+  /**
+   * „Was fehlt im Bild?“: verdeckter Bereich des Bildes in Prozent [x, y, Breite, Höhe],
+   * gemessen von links oben. Wird mit der Lösung aufgedeckt.
+   */
+  imageHide?: [number, number, number, number];
   /** Kapitel innerhalb des Decks – teilt das Lernen in Gruppen auf */
   chapter?: string;
   /** Selbst gewählte falsche Antworten für Multiple Choice (bei basic und typed) */

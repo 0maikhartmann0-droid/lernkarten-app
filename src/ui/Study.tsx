@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { CardImage } from './CardImage';
 import { loadSession, recordReview, type Session } from '../db/repo';
 import { cardFaces } from '../modes/flashcards';
 import { dayNumber } from '../srs/day';
@@ -169,9 +170,7 @@ export function Study({ deckId }: { deckId: string }) {
       {/* Antippen der Karte deckt auf – praktisch mit einer Hand; der Button bleibt für Tastatur und Screenreader. */}
       <article class={`card ${revealed ? '' : 'tappable'}`} onClick={() => setRevealed(true)}>
         <Rich text={faces.front} class="face" />
-        {card.image?.startsWith('data:image/') && (
-          <img class="card-image" src={card.image} alt="" />
-        )}
+        <CardImage card={card} revealed={revealed} />
         {revealed && (
           <div class="answer" aria-live="polite">
             <hr />

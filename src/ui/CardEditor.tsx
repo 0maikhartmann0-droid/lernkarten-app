@@ -22,6 +22,8 @@ interface Draft {
   tags: string;
   source: string;
   image: string;
+  /** „Was fehlt im Bild?“: "x, y, Breite, Höhe" in Prozent */
+  imageHide: string;
   chapter: string;
   /** Eine falsche Antwort je Zeile */
   distractors: string;
@@ -49,6 +51,7 @@ function toDraft(card?: Card): Draft {
     tags: card?.tags.join(', ') ?? '',
     source: card?.source ?? '',
     image: card?.image ?? '',
+    imageHide: card?.imageHide?.join(', ') ?? '',
     chapter: card?.chapter ?? '',
     distractors: card?.distractors?.join('\n') ?? '',
   };
@@ -76,6 +79,12 @@ function toContent(draft: Draft): Record<string, unknown> {
   if (draft.explain.trim()) content.explain = draft.explain;
   if (draft.source.trim()) content.source = draft.source;
   if (draft.image) content.image = draft.image;
+  if (draft.image && draft.imageHide.trim()) {
+    content.imageHide = draft.imageHide
+      .split(/[;\s]+|,\s+/)
+      .filter(Boolean)
+      .map((n) => Number(n.replace(',', '.')));
+  }
   if (draft.chapter.trim()) content.chapter = draft.chapter;
   return content;
 }
@@ -353,9 +362,26 @@ export function CardEditor({ deckId, cardId }: { deckId: string; cardId?: string
         {draft.image.startsWith('data:image/') ? (
           <div class="image-edit">
             <img src={draft.image} alt="Bild der Karte" />
-            <button class="btn quiet danger" type="button" onClick={() => set({ image: '' })}>
+            <button
+              class="btn quiet danger"
+              type="button"
+              onClick={() => set({ image: '', imageHide: '' })}
+            >
               Bild entfernen
             </button>
+            <label class="field wide">
+              Was fehlt im Bild? (optional)
+              <input
+                type="text"
+                inputMode="decimal"
+                placeholder="x, y, Breite, Höhe in % – z. B. 40, 20, 25, 15"
+                value={draft.imageHide}
+                onInput={(e) => set({ imageHide: e.currentTarget.value })}
+              />
+              <small class="muted">
+                Verdeckt diesen Bereich, bis die Lösung gezeigt wird. Gemessen von links oben.
+              </small>
+            </label>
           </div>
         ) : (
           draft.image && (

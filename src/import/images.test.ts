@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CardContent } from '../db/types';
-import { imageName, resolveImages } from './images';
+import { imageName, resolveImages, shrinkCardImages } from './images';
 
 describe('Bilder beim Import', () => {
   it('vergleicht nur den Dateinamen', () => {
@@ -24,5 +24,38 @@ describe('Bilder beim Import', () => {
       undefined,
     ]);
     expect(result.missing).toEqual([{ cardId: 'b', path: 'fehlt.png' }]);
+  });
+});
+
+describe('Bilder verkleinern beim Import', () => {
+  const card = (id: string, image?: string) => ({ id, image });
+
+  it('verarbeitet nur eingebettete Bilder und gleiche Bilder nur einmal', async () => {
+    const calls: string[] = [];
+    const big = 'data:image/png;base64,GROSS';
+    const { cards, shrunk } = await shrinkCardImages(
+      [card('a', big), card('b', big), card('c', 'bilder/x.png'), card('d')],
+      async (uri) => {
+        calls.push(uri);
+        return 'data:image/webp;base64,KLEIN';
+      },
+    );
+    expect(calls).toEqual([big]);
+    expect(shrunk).toBe(2);
+    expect(cards.map((c) => c.image)).toEqual([
+      'data:image/webp;base64,KLEIN',
+      'data:image/webp;base64,KLEIN',
+      'bilder/x.png',
+      undefined,
+    ]);
+  });
+
+  it('lässt das Bild bei einem Fehler unverändert', async () => {
+    const uri = 'data:image/jpeg;base64,KAPUTT';
+    const { cards, shrunk } = await shrinkCardImages([card('a', uri)], () =>
+      Promise.reject(new Error('nicht dekodierbar')),
+    );
+    expect(cards[0]!.image).toBe(uri);
+    expect(shrunk).toBe(0);
   });
 });

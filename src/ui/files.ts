@@ -1,11 +1,9 @@
 // Dateien lesen und speichern im Browser: Bilder verkleinern, Downloads und Teilen.
 
-/** Kleine Bilder bleiben unverändert, größere werden verkleinert, damit der Gerätespeicher reicht. */
-const MAX_BYTES = 300_000;
-const MAX_SIDE = 1600;
+import { dataUriType, fitSize, isRasterType, needsShrink } from '../import/imageSize';
 
 export function isImageFile(file: File): boolean {
-  return file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(file.name);
+  return file.type.startsWith('image/') || /.(png|jpe?g|gif|webp|svg|avif)$/i.test(file.name);
 }
 
 function readAsDataUrl(blob: Blob): Promise<string> {
@@ -17,21 +15,62 @@ function readAsDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-export async function imageToDataUri(file: File): Promise<string> {
-  if (file.size <= MAX_BYTES || file.type === 'image/svg+xml' || file.type === 'image/gif') {
-    return readAsDataUrl(file);
+/**
+ * Verkleinert ein Rasterbild auf höchstens 1200 px Kantenlänge als WebP (Transparenz bleibt),
+ * ohne WebP-Unterstützung als JPEG auf weißem Grund. null = nicht nötig oder nicht möglich.
+ */
+async function shrinkBlob(
+  blob: Blob,
+  type: string,
+): Promise<{ uri: string; oversized: boolean } | null> {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const size = { type, bytes: blob.size, width: bitmap.width, height: bitmap.height };
+    if (!needsShrink(size)) return null;
+    const { width, height } = fitSize(bitmap.width, bitmap.height);
+    const oversized = width < bitmap.width;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(bitmap, 0, 0, width, height);
+    const webp = canvas.toDataURL('image/webp', 0.82);
+    if (webp.startsWith('data:image/webp')) return { uri: webp, oversized };
+    context.globalCompositeOperation = 'destination-over';
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, width, height);
+    return { uri: canvas.toDataURL('image/jpeg', 0.85), oversized };
+  } finally {
+    bitmap.close();
   }
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  // PNG kann Transparenz enthalten (Skizzen) – dafür WebP, sonst JPEG.
-  return file.type === 'image/png'
-    ? canvas.toDataURL('image/webp', 0.85)
-    : canvas.toDataURL('image/jpeg', 0.85);
+}
+
+/** Bilddatei → data-URI; große Fotos werden dabei verkleinert, damit der Gerätespeicher reicht. */
+export async function imageToDataUri(file: File): Promise<string> {
+  if (isRasterType(file.type)) {
+    try {
+      const small = await shrinkBlob(file, file.type);
+      if (small) return small.uri;
+    } catch {
+      // Nicht dekodierbar – dann unverändert übernehmen
+    }
+  }
+  return readAsDataUrl(file);
+}
+
+/** Wie imageToDataUri, für Bilder, die schon als data-URI im Deck-JSON stehen. */
+export async function shrinkDataUri(uri: string): Promise<string> {
+  const type = dataUriType(uri);
+  if (!isRasterType(type)) return uri;
+  try {
+    const blob = await (await fetch(uri)).blob();
+    const small = await shrinkBlob(blob, type);
+    // Zu große Abmessungen immer verkleinern, sonst nur, wenn die Datei dadurch kleiner wird
+    return small && (small.oversized || small.uri.length < uri.length) ? small.uri : uri;
+  } catch {
+    return uri;
+  }
 }
 
 export function downloadFile(name: string, content: string, type = 'application/json'): void {

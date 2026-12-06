@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { CardImage } from './CardImage';
 import { listCards } from '../db/repo';
 import { cardFaces } from '../modes/flashcards';
 import { Rich } from './Rich';
@@ -79,7 +80,7 @@ export function PrintView({ deckId }: { deckId: string }) {
               <div class="print-q">
                 <span class="print-n">{i + 1}</span>
                 <Rich text={faces.front} />
-                {card.image?.startsWith('data:image/') && <img src={card.image} alt="" />}
+                <CardImage card={card} revealed />
               </div>
               {answers && (
                 <div class="print-a">

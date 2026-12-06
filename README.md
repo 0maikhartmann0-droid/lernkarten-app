@@ -114,7 +114,7 @@ Tastatur: 1–4 oder A–D wählt eine Antwort, R/F oder ←/→ bei Richtig/Fal
 - **Karten** an einem Deck oder **Karten durchsuchen** in der Deckliste (über alle Decks): Suchfeld (findet „Wärme“ auch als „waerme“, alle Wörter müssen vorkommen), Filter nach Tags (mehrere = alle müssen passen) und Kartentyp.
 - Karte antippen → bearbeiten: Typ, Text, Antworten, Erklärung, Tags, Quelle, Bild – mit Live-Vorschau inkl. Formeln. Bei Lückentext macht **Markierung zur Lücke machen** aus dem markierten Text `{{c1::…}}`.
 - **Neues Deck** in der Deckliste legt ein leeres Deck an, um Karten direkt in der App zu schreiben.
-- **Bilder:** im Editor per Datei oder Handykamera. Große Bilder werden automatisch verkleinert. In Deck-Dateien mit relativen Pfaden (`"image": "bilder/abb1.png"`) die Bilddateien beim Import **zusammen mit der JSON-Datei** auswählen oder hineinziehen.
+- **Bilder:** im Editor per Datei oder Handykamera. Große Bilder werden beim Einfügen und beim Import auf höchstens 1200 px verkleinert (WebP, sonst JPEG). **Was fehlt im Bild?** verdeckt einen Bereich, bis die Lösung gezeigt wird (im Editor: x, y, Breite, Höhe in %). Bilder nur bei klarem Lerngewinn – bei mehr als etwa jeder 10. Karte warnt der Import. In Deck-Dateien mit relativen Pfaden (`"image": "bilder/abb1.png"`) die Bilddateien beim Import **zusammen mit der JSON-Datei** auswählen oder hineinziehen.
 
 Achtung: Ein erneuter Import derselben Deck-Datei ersetzt in der App geänderte oder angelegte Karten. Die App fragt vorher nach. Wer in der App pflegt, exportiert danach das Deck als JSON (siehe unten) und arbeitet mit dieser Datei weiter.
 

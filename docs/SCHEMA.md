@@ -52,6 +52,21 @@ Jede Karte braucht `type` und `front`. Was dazukommt, hängt vom Typ ab:
 | `explain` | Erklärung, die nach dem Aufdecken unter der Antwort steht.                                                                                                                                 |
 | `image`   | Bild als `data:image/…`-URI oder relativer Pfad (`"bilder/abb1.png"`). Bei Pfaden die Bilddateien beim Import zusammen mit der JSON-Datei auswählen – zugeordnet wird über den Dateinamen. |
 
+**Bilder** nur mit klarem Lerngewinn (Skizze, Detail, Bauteil erkennen), höchstens etwa jede 10. Karte – bei mehr warnt der Import. Beim Import werden Rasterbilder (PNG, JPEG, WebP) auf höchstens **1200 px** Kantenlänge verkleinert und als WebP gespeichert (ohne WebP-Unterstützung als JPEG); SVG und GIF bleiben unverändert.
+
+**„Was fehlt im Bild?“** (seit 06.12.2026): Mit `imageHide` wird ein Bereich des Bildes verdeckt, bis die Lösung gezeigt wird. Angabe `[x, y, Breite, Höhe]` in Prozent der Bildgröße, gemessen von links oben; nur zusammen mit `image`.
+
+```json
+{
+  "id": "c040",
+  "type": "basic",
+  "front": "Was fehlt im Bild? (Anschluss Pfette–Sparren)",
+  "back": "Sparrenpfettenanker",
+  "image": "bilder/pfette.png",
+  "imageHide": [42, 30, 20, 18]
+}
+```
+
 Zwei weitere optionale Felder steuern das Lernen:
 
 - `chapter`: Kapitelname, z. B. `"HOAI"`. Die Deck-Seite zeigt je Kapitel Fortschritt und Status; beim Lernen in 10er-Gruppen werden Kapitel nicht gemischt. Die Reihenfolge legt `deck.chapters` fest; Kapitel, die dort fehlen, folgen in der Reihenfolge ihrer ersten Karte, Karten ohne Kapitel zuletzt.
