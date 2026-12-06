@@ -1563,3 +1563,32 @@ legend {
 .group-chapter {
   overflow-wrap: anywhere;
 }
+
+/* Tastenhilfe */
+
+.shortcuts {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.shortcuts th,
+.shortcuts td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.shortcuts th {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 0.9em;
+}

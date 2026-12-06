@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Card } from '../db/types';
 import { choiceLabel } from '../modes/flashcards';
+import { shortcutChoice } from '../modes/keys';
 import type { Question } from '../modes/quiz';
 import { checkTyped, type TypedVerdict } from '../modes/typed';
 import { Rich } from './Rich';
@@ -59,13 +60,14 @@ export function QuizRunner(props: Props) {
   const question = questions[index];
   const last = index === questions.length - 1;
 
-  useEffect(() => {
+  // Layout-Effekte: Der Fokus sitzt sofort nach dem Zeichnen richtig, auch bei schnellem Tippen.
+  useLayoutEffect(() => {
     saving.current = false;
     setLeft(seconds);
     firstInput.current?.focus();
   }, [index, seconds]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (check) nextButton.current?.focus();
   }, [check]);
 
@@ -152,28 +154,49 @@ export function QuizRunner(props: Props) {
     }
   };
 
-  // Tastatur: 1–4 wählt eine Antwort, Enter schaltet nach der Auswertung weiter.
+  // Tastatur (siehe Tastenhilfe „?“): 1–4 oder A–D wählt, R/F oder ←/→ bei Richtig/Falsch,
+  // J/N bei selbst bewerteten Karten, Enter schaltet nach der Auswertung weiter.
+  // Der Handler liest den Stand über eine Ref: Ein neu registrierter Handler käme erst nach dem
+  // Zeichnen, ein schneller Tastendruck sähe sonst noch die vorige Frage.
+  const latest = useRef({ question, check, revealed, advance, choose });
+  latest.current = { question, check, revealed, advance, choose };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const { question, check, revealed, advance, choose } = latest.current;
       if (!question || event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest('input, textarea, select, dialog')) return;
-      // Ein fokussierter Button oder Link löst Enter selbst aus.
-      if (check && event.key === 'Enter' && !target?.closest('button, a')) {
+      const key = event.key.toLowerCase();
+      const onControl = target?.closest('button, a') !== null && target !== null;
+      if (check) {
+        // Ein fokussierter Button oder Link löst Enter selbst aus.
+        if (event.key === 'Enter' && !onControl) {
+          event.preventDefault();
+          void advance(check);
+        }
+        return;
+      }
+      const pick = shortcutChoice(question, key);
+      if (pick !== null) {
         event.preventDefault();
-        void advance(check);
-      } else if (!check && /^[1-9]$/.test(event.key)) {
-        choose(Number(event.key) - 1);
-      } else if (!check && question.kind === 'tf' && /^[rf]$/i.test(event.key)) {
-        choose(event.key.toLowerCase() === 'r' ? 0 : 1);
-      } else if (!check && question.kind === 'self' && !revealed && event.key === ' ') {
+        choose(pick);
+      } else if (question.kind === 'self' && !revealed) {
+        if (event.key === ' ' || (event.key === 'Enter' && !onControl)) {
+          event.preventDefault();
+          setRevealed(true);
+        }
+      } else if (question.kind === 'self' && (key === 'j' || key === 'n')) {
         event.preventDefault();
-        setRevealed(true);
+        void advance(
+          key === 'j'
+            ? { correct: true, given: 'Gewusst' }
+            : { correct: false, given: 'Nicht gewusst' },
+        );
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [question, check, revealed, advance, choose]);
+  }, []);
 
   if (!question) return null;
 
@@ -350,6 +373,7 @@ export function QuizRunner(props: Props) {
           </div>
         </div>
       )}
+      <p class="keys muted">Tastatur: ? zeigt alle Tastenkürzel</p>
     </section>
   );
 }

@@ -79,7 +79,7 @@ Optional mit Zeitlimit pro Frage (15, 30 oder 60 s). Am Ende gibt es eine Auswer
 
 Das Quiz fließt in die Lernplanung ein: Falsche Antworten zählen als „Nochmal“ und kommen heute beim Lernen wieder. Richtige zählen als „Gut“ – aber nur bei neuen oder heute fälligen Karten, damit ein Quiz zwischendurch die Abstände nicht künstlich verlängert.
 
-Tastatur: 1–4 wählt eine Antwort, R/F bei Richtig/Falsch, Enter prüft bzw. schaltet weiter.
+Tastatur: 1–4 oder A–D wählt eine Antwort, R/F oder ←/→ bei Richtig/Falsch, J/N bei „Gewusst / Nicht gewusst“, Enter prüft bzw. schaltet weiter. **?** zeigt alle Tastenkürzel.
 
 ## Karten suchen und bearbeiten
 

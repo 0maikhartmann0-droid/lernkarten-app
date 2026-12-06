@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { listCards, recordQuizAnswer } from '../db/repo';
 import type { Card } from '../db/types';
 import {
@@ -54,6 +54,12 @@ export function Groups({ deckId }: { deckId: string }) {
   const data = useLive(() => listCards(deckId), [deckId]);
   const [run, setRun] = useState<Run | null>(null);
   const [done, setDone] = useState<{ group: Group; missed: number } | null>(null);
+  // Zwischen- und Schlussseite: Der Hauptbutton bekommt den Fokus, Enter geht also weiter.
+  const mainButton = useRef<HTMLButtonElement>(null);
+  const screen = run ? (run.intro ? `intro-${run.step}` : 'quiz') : done ? 'done' : 'list';
+  useLayoutEffect(() => {
+    mainButton.current?.focus();
+  }, [screen]);
 
   if (!data) return <p class="page muted">Lädt …</p>;
   const deck = data.decks.get(deckId);
@@ -150,9 +156,9 @@ export function Groups({ deckId }: { deckId: string }) {
           {count === 1 ? '1 Frage' : `${count} Fragen`} – {intro.hint}
         </p>
         <button
+          ref={mainButton}
           class="btn primary big"
           type="button"
-          autofocus
           onClick={() => setRun({ ...run, intro: false })}
         >
           Weiter
@@ -177,7 +183,12 @@ export function Groups({ deckId }: { deckId: string }) {
             : `, davon ${done.missed} erst im zweiten Anlauf.`}
         </p>
         {following && (
-          <button class="btn primary big" type="button" onClick={() => start(following)}>
+          <button
+            ref={mainButton}
+            class="btn primary big"
+            type="button"
+            onClick={() => start(following)}
+          >
             Weiter mit Gruppe {following.number}
           </button>
         )}

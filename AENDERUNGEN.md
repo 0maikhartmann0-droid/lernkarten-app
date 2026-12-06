@@ -12,6 +12,15 @@
 - Zwischenseiten: „Jetzt eintippen“, „Noch einmal eintippen“, „Kleine Hilfe: auswählen“, „Noch einmal auswählen“.
 - Tests: `src/modes/groups.test.ts` (Ablauf, Hilfe, Zähler), `e2e/gruppen.spec.ts` (falsch – falsch – Hilfe – Tippen).
 
+### Neu: Bedienung am Desktop mit der Tastatur
+
+- Multiple Choice: **1–4** oder **A–D**. Richtig/Falsch: **R/F** oder **←/→** (auch 1/2). Selbst bewerten: **Leertaste/Enter** deckt auf, **J/N** = Gewusst/Nicht gewusst.
+- Eintippen: Das Feld hat sofort den Fokus, **Enter** prüft, **Enter** noch einmal geht weiter.
+- Behoben: Auf „Gruppe … geschafft“ hat **„Weiter mit Gruppe X“** den Fokus und reagiert auf Enter; ebenso der Button der Zwischenseiten („Jetzt eintippen“ usw.).
+- Behoben: Bei sehr schnellem Tippen sah die Tastatursteuerung noch die vorige Frage (Handler wurde erst nach dem Zeichnen erneuert). Jetzt liest sie den aktuellen Stand über eine Ref, der Fokus wird per `useLayoutEffect` sofort gesetzt.
+- **?** öffnet eine Übersicht aller Tastenkürzel (`src/ui/ShortcutHelp.tsx`). Der Hinweis darauf steht nur bei Maus/Tastatur, nicht auf dem Handy. Tab/Umschalt+Tab erreichen alle Buttons, der Fokus ist deutlich umrandet.
+- Tests: `src/modes/keys.test.ts`, `e2e/tastatur.spec.ts` (eine ganze Gruppe nur mit der Tastatur).
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen

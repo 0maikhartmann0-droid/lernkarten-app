@@ -9,6 +9,7 @@ import { parseHash } from './routes';
 import { SettingsView } from './SettingsView';
 import { Stats } from './Stats';
 import { Study } from './Study';
+import { ShortcutHelp } from './ShortcutHelp';
 import { ToastProvider, useToast } from './toast';
 
 export function App() {
@@ -72,6 +73,7 @@ function Shell() {
         {route.name === 'print' && <PrintView deckId={route.deckId} />}
         {route.name === 'settings' && <SettingsView />}
       </main>
+      <ShortcutHelp />
     </>
   );
 }

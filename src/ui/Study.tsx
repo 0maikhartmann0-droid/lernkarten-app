@@ -206,7 +206,7 @@ export function Study({ deckId }: { deckId: string }) {
             Antwort zeigen
           </button>
         )}
-        <p class="keys muted">Tastatur: Leertaste = aufdecken / „Gut“ · 1–4 = bewerten</p>
+        <p class="keys muted">Tastatur: Leertaste = aufdecken / „Gut“ · 1–4 = bewerten · ? = alle Tastenkürzel</p>
       </div>
     </section>
   );
