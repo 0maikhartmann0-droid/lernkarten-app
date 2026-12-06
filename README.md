@@ -44,7 +44,7 @@ Ausführlich fürs Handy, mit Bereitstellung, Offline-Test, Decks übertragen un
    - Android (Chrome): Menü ⋮ → **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
    - Windows (Chrome/Edge): Symbol **App installieren** rechts in der Adressleiste.
 3. **Decks importieren.** In der Deckliste **Deck importieren** antippen und die `.json`-Datei wählen – am Laptop geht auch Hineinziehen ins Fenster. Aufs Handy kommt die Datei z. B. per OneDrive, E-Mail an sich selbst oder USB.
-4. **Flugmodus an, lernen.** Deck öffnen → **Lernen** → Karte aufdecken → bewerten:
+4. **Flugmodus an, lernen.** Am Deck **Lernen** (siehe „Lernen mit Lernmodus und Kapiteln“) oder **Karteikarten** → Karte aufdecken → bewerten:
 
    | Bewertung | Bedeutung                           | Taste |
    | --------- | ----------------------------------- | ----- |
@@ -59,9 +59,25 @@ Wichtig: Decks und Lernfortschritt liegen **nur in diesem Browser auf diesem Ger
 
 **Zugmodus** (Zug-Symbol oben beim Lernen und im Quiz, oder in den Einstellungen): größere Schrift und Buttons, Bewertung im 2×2-Raster für den Daumen, und der Bildschirm bleibt an, solange gelernt wird. Unabhängig davon deckt Antippen der Karte die Antwort auf.
 
-## Lernen in 10er-Gruppen
+## Lernen mit Lernmodus und Kapiteln
 
-Deck → **10er-Gruppen**. Das Deck ist in Gruppen von etwa zehn Karten geteilt. Jede Gruppe läuft erst als Multiple Choice, danach tippst du dieselben Antworten ein. Falsch Getipptes tippst du am Ende der Runde noch einmal; erst nach zwei Fehlern in Folge gibt es einmal Multiple Choice als Hilfe. Lange Antworten bewertest du selbst. Änderungen im Einzelnen: [AENDERUNGEN.md](AENDERUNGEN.md).
+Deck → **Lernen** öffnet die Deck-Seite: oben der Stand („62 von 97 Karten sicher · 8 heute fällig · Prüfung in 12 Tagen“), darunter Lernmodus, Prüfungstermin und die Kapitel.
+
+| Lernmodus                         | Was passiert                                                                                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Langfristig lernen** (Standard) | Erst die fälligen Karten, gemischt aus allen Kapiteln und nur zum Abrufen (Eintippen bzw. selbst bewerten). Dann neue Karten kapitelweise in Gruppen bis zum Tageslimit. |
+| **Schnelllernen**                 | Alle Kapitel der Reihe nach in 10er-Gruppen: erst Multiple Choice, dann eintippen, Fehler sofort wiederholen.                                                            |
+| **Nur Fehler und Schwachstellen** | Karten, die zuletzt falsch waren oder seit 21 Tagen nicht drankamen, gemischt zum Eintippen.                                                                             |
+
+Den vorgewählten Modus legst du unter **Einstellungen → Lernmodus** fest.
+
+- **Prüfungstermin** (je Deck, nur auf dem Gerät): Die Abstände werden so begrenzt, dass jede Karte bis zur Prüfung noch mehrmals kommt, und das Tageslimit für neue Karten steigt, falls sonst nicht alle drankämen. Am Tag vor der Prüfung (und am Prüfungstag) gibt es einen **Abschlusstest** mit allen Karten.
+- **Kapitel**: je Kapitel Anzahl, Anteil gelernt (Balken: hell = gelernt, dunkel = sicher), fällige Karten und Status **Neu / Noch üben / Gelernt**. **Lernen** startet das Kapitel direkt, **Nur Fehler** nur dessen Schwachstellen, ein gelerntes Kapitel lässt sich **wiederholen**. Die Reihenfolge kommt aus `deck.chapters`, sonst aus der ersten Karte jedes Kapitels.
+- **Gelernt** heißt: zuletzt richtig beantwortet. **Sicher** heißt: mindestens zweimal in Folge an verschiedenen Tagen richtig.
+- In jeder Runde zeigt die Leiste oben die Art der Runde (**Auswahl**, **Tippen**, **Wiederholung**, **Hilfe**) und den Stand, der Balken darunter richtig (grün) und falsch (rot).
+- Falsch Getipptes tippst du am Ende der Runde noch einmal; erst nach zwei Fehlern in Folge gibt es einmal Multiple Choice als Hilfe. Lange Antworten bewertest du selbst.
+
+Änderungen im Einzelnen: [AENDERUNGEN.md](AENDERUNGEN.md).
 
 ## Quiz
 

@@ -13,7 +13,7 @@ import { imageName, resolveImages } from '../import/images';
 import { parseTabular } from '../import/tabular';
 import { parseDeckJson, validateDeck, type ValidationResult } from '../import/validation';
 import { imageToDataUri, isImageFile } from './files';
-import { cardsHref, editHref, groupsHref, quizHref, statsHref, studyHref } from './routes';
+import { cardsHref, deckHref, editHref, quizHref, statsHref, studyHref } from './routes';
 import { loadSettings } from './settings';
 import { Modal } from './Modal';
 import { useToast } from './toast';
@@ -277,11 +277,11 @@ export function DeckList() {
               </div>
             </dl>
             <div class="deck-actions">
-              <a class="btn primary" href={groupsHref(summary.deck.id)}>
-                10er-Gruppen
+              <a class="btn primary" href={deckHref(summary.deck.id)}>
+                Lernen
               </a>
               <a class="btn" href={studyHref(summary.deck.id)}>
-                Lernen
+                Karteikarten
               </a>
               <a class="btn" href={cardsHref(summary.deck.id)}>
                 Karten

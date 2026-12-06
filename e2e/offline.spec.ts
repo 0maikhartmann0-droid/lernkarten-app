@@ -20,7 +20,7 @@ test('läuft nach einmaligem Laden offline und behält den Lernfortschritt', asy
   await expect(page.getByRole('heading', { name: 'Meine Decks' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Bauphysik/ })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Lernen' }).click();
+  await page.getByRole('link', { name: 'Karteikarten' }).click();
   await page.getByRole('button', { name: /Antwort zeigen/ }).click();
   await page.getByRole('button', { name: /Gut/ }).click();
   await expect(page.getByRole('button', { name: /Antwort zeigen/ })).toBeVisible();
@@ -33,7 +33,7 @@ test('läuft nach einmaligem Laden offline und behält den Lernfortschritt', asy
 test('bewertet eine Karte auch bei doppeltem Tastendruck nur einmal', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Beispieldeck laden' }).click();
-  await page.getByRole('link', { name: 'Lernen' }).click();
+  await page.getByRole('link', { name: 'Karteikarten' }).click();
   await page.getByRole('button', { name: /Antwort zeigen/ }).click();
   await expect(page.getByRole('button', { name: /Gut/ })).toBeVisible();
 

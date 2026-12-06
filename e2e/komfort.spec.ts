@@ -70,14 +70,14 @@ test('Bilder werden zusammen mit der Deck-Datei importiert', async ({ page }) =>
     ]);
   await expect(page.getByText('Bilder nicht gefunden: „fehlt.png“ (Karte c2)')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Lernen' }).click();
+  await page.getByRole('link', { name: 'Karteikarten' }).click();
   await expect(page.locator('.card img')).toHaveAttribute('src', /^data:image\/png;base64,/);
 });
 
 test('Zugmodus vergrößert die Bedienung und bleibt nach dem Neuladen an', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Beispieldeck laden' }).click();
-  await page.getByRole('link', { name: 'Lernen' }).click();
+  await page.getByRole('link', { name: 'Karteikarten' }).click();
   await page.getByRole('button', { name: 'Zugmodus' }).click();
   await expect(page.locator('html')).toHaveClass(/train/);
 
@@ -93,7 +93,7 @@ test('Zugmodus vergrößert die Bedienung und bleibt nach dem Neuladen an', asyn
 test('Backup herunterladen und auf leerem Gerät wiederherstellen', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Beispieldeck laden' }).click();
-  await page.getByRole('link', { name: 'Lernen' }).click();
+  await page.getByRole('link', { name: 'Karteikarten' }).click();
   await page.getByRole('button', { name: /Antwort zeigen/ }).click();
   await page.getByRole('button', { name: /Gut/ }).click();
   await expect(page.getByText('noch 15')).toBeVisible();
@@ -115,6 +115,8 @@ test('Backup herunterladen und auf leerem Gerät wiederherstellen', async ({ pag
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByRole('dialog')).toContainText('1 Deck(s), 16 Karten');
   await page.getByRole('button', { name: 'Ersetzen und wiederherstellen' }).click();
+  // Erst weiter, wenn die Wiederherstellung fertig ist – sonst bricht die Navigation sie ab.
+  await expect(page.getByText('Backup wiederhergestellt.')).toBeVisible();
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Bauphysik/ })).toBeVisible();

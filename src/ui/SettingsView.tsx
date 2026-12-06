@@ -6,6 +6,7 @@ import {
   restoreBackup,
   type Backup,
 } from '../db/backup';
+import { LEARN_MODES } from '../modes/sessions';
 import { canShareFiles, downloadFile, shareFile } from './files';
 import { Modal } from './Modal';
 import { loadSettings, restoreSettings, saveSettings, type Settings, type Theme } from './settings';
@@ -38,6 +39,27 @@ export function SettingsView() {
   return (
     <section class="page">
       <h1>Einstellungen</h1>
+
+      <h2>Lernmodus</h2>
+      <p class="muted">Vorauswahl beim Start eines Decks; dort lässt er sich jedes Mal ändern.</p>
+      <fieldset class="options-group">
+        <legend class="visually-hidden">Standard-Lernmodus</legend>
+        {LEARN_MODES.map((m) => (
+          <label key={m.mode} class="option-card">
+            <input
+              type="radio"
+              name="standard-lernmodus"
+              value={m.mode}
+              checked={settings.learnMode === m.mode}
+              onChange={() => update({ learnMode: m.mode })}
+            />
+            <span>
+              <strong>{m.label}</strong>
+              <small>{m.info}</small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
 
       <h2>Tageslimits</h2>
       <p class="muted">Gelten pro Deck und Tag. Änderungen werden sofort gespeichert.</p>

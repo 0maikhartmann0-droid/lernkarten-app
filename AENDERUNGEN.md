@@ -21,6 +21,24 @@
 - **?** öffnet eine Übersicht aller Tastenkürzel (`src/ui/ShortcutHelp.tsx`). Der Hinweis darauf steht nur bei Maus/Tastatur, nicht auf dem Handy. Tab/Umschalt+Tab erreichen alle Buttons, der Fokus ist deutlich umrandet.
 - Tests: `src/modes/keys.test.ts`, `e2e/tastatur.spec.ts` (eine ganze Gruppe nur mit der Tastatur).
 
+### Neu: Fortschritt beim Lernen und Kapitelübersicht
+
+- In jeder Runde: Art der Runde als Etikett (**Auswahl**, **Tippen**, **Wiederholung**, **Hilfe**) mit „3/10“, ein Balken für richtig (grün) und falsch (rot) und darunter „x beantwortet · y richtig“.
+- Behoben: Auf dem Handy war der Titel („Auswahl 10/11“) abgeschnitten. Der Titel wird jetzt nie gekürzt, die Knöpfe rücken notfalls in eine zweite Zeile; der Punktestand steht unter dem Balken.
+- Deck → **Lernen** öffnet die neue **Deck-Seite** (`src/ui/DeckHome.tsx`, ersetzt `Groups.tsx`): „62 von 97 Karten sicher · 8 heute fällig · Prüfung in 12 Tagen“ mit Balken, darunter je Kapitel Anzahl, Anteil gelernt/sicher, fällige Karten und Status **Neu / Noch üben / Gelernt**. Je Kapitel: **Lernen** (direkt starten), **Nur Fehler (n)**, bei gelernten Kapiteln **Wiederholen**.
+- Kapitelreihenfolge aus dem neuen optionalen Feld `deck.chapters`, sonst nach der ersten Karte jedes Kapitels.
+- Der bisherige Button **Lernen** (Karteikarten mit vier Bewertungen) heißt jetzt **Karteikarten**. Die alte Adresse `#/gruppen/…` führt zur Deck-Seite.
+
+### Neu: Lernmodi
+
+- Beim Start wählbar, Vorauswahl unter **Einstellungen → Lernmodus**; jeder Modus ist in der App mit einem Satz erklärt.
+- **Langfristig lernen** (Standard): erst fällige Karten gemischt aus allen Kapiteln, nur abrufend; dann neue Karten kapitelweise in Gruppen (Auswahl → Tippen) bis zum Tageslimit. Mit **Prüfungstermin** werden die SM-2-Abstände begrenzt, damit jede Karte bis dahin mehrmals kommt; das Tageslimit für neue Karten steigt, falls sonst nicht alle drankämen. Am Tag vor der Prüfung (und am Prüfungstag): **Abschlusstest** mit allen Karten.
+- **Schnelllernen**: alle Kapitel der Reihe nach in 10er-Gruppen, Auswahl → Tippen, Fehler sofort.
+- **Nur Fehler und Schwachstellen**: zuletzt falsche oder seit 21 Tagen nicht gesehene Karten, gemischt, zum Eintippen.
+- Lernstand je Karte zählt jetzt zusätzlich richtig/falsch und die letzte Antwort (`right`, `wrong`, `lastCorrect`, optional).
+- Neu: `src/srs/exam.ts`, `src/srs/overview.ts`, `src/modes/sessions.ts`, `src/ui/DeckHome.tsx`, `src/ui/LearnRun.tsx`; Tests dazu sowie `e2e/lernmodi.spec.ts`.
+- Test-Fix: „Backup wiederherstellen“ wartete nicht auf das Ende der Wiederherstellung und schlug deshalb manchmal fehl.
+
 ## 2026-12-05 – Lernen in 10er-Gruppen und schwierigere Multiple Choice
 
 ### Neu: Lernen in Gruppen

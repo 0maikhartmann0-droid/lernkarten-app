@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 async function openExport(page: import('@playwright/test').Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Beispieldeck laden' }).click();
-  await page.locator('.deck').getByRole('link', { name: 'Karten' }).click();
+  await page.locator('.deck').getByRole('link', { name: 'Karten', exact: true }).click();
   await page.getByText('Exportieren und drucken').click();
 }
 

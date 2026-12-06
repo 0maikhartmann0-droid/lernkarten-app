@@ -5,7 +5,9 @@ import {
   groupStatus,
   nextRound,
   planItem,
+  roundLabel,
   splitIntoGroups,
+  startRetrieval,
   startRounds,
 } from './groups';
 
@@ -172,5 +174,30 @@ describe('groupStatus', () => {
       [b!.key, state(2, 12)],
     ]);
     expect(groupStatus(group, both, 10)).toEqual({ status: 'Gelernt', due: 1 });
+  });
+});
+
+describe('Wiederholung', () => {
+  const deck = many(3, {}, 'w');
+  const tf = card({ id: 'wtf', type: 'tf', answer: false });
+  const items = [...deck, tf].map((c) => planItem(c, [...deck, tf], () => 0.5));
+
+  it('fragt gleich zum Abrufen, Richtig/Falsch mit seiner Auswahl', () => {
+    const round = startRetrieval(items)!;
+    expect([round.stage, roundLabel(round), round.items.length]).toEqual([
+      'tippen',
+      'Wiederholung',
+      4,
+    ]);
+    expect(countsForSchedule(round, tf.key)).toBe(true);
+  });
+
+  it('bleibt auch nach Fehlern eine Wiederholung', () => {
+    const round = startRetrieval(items)!;
+    const again = nextRound(round, new Set([deck[0]!.key]))!;
+    expect([again.stage, roundLabel(again)]).toEqual(['tippen', 'Wiederholung']);
+    const help = nextRound(again, new Set([deck[0]!.key]))!;
+    expect(roundLabel(help)).toBe('Hilfe');
+    expect(roundLabel(nextRound(help, new Set())!)).toBe('Wiederholung');
   });
 });

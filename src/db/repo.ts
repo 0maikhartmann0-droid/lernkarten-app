@@ -11,6 +11,7 @@ import {
 } from './types';
 import type { ValidDeck } from '../import/validation';
 import { dayNumber, isoDate } from '../srs/day';
+import { capForExam, dayOfIso } from '../srs/exam';
 import { buildQueue } from '../srs/queue';
 import { newState, schedule, type Rating } from '../srs/sm2';
 import { accuracy, streak } from '../srs/stats';
@@ -60,6 +61,8 @@ export async function applyImport(valid: ValidDeck, now = Date.now()): Promise<I
       updatedAt: now,
     };
     if (old?.renamed) deck.renamed = true;
+    // Der Prüfungstermin gehört dem Gerät, nicht der Datei.
+    if (old?.examDate) deck.examDate = old.examDate;
     await db.decks.put(deck);
 
     const cards: Card[] = valid.cards.map((content, order) => ({
@@ -76,6 +79,47 @@ export async function applyImport(valid: ValidDeck, now = Date.now()): Promise<I
     await db.cards.bulkPut(cards);
     return plan;
   });
+}
+
+/** Prüfungstermin setzen (JJJJ-MM-TT) oder mit undefined entfernen. */
+export async function setExamDate(deckId: string, date: string | undefined): Promise<void> {
+  const deck = await db.decks.get(deckId);
+  if (!deck) return;
+  const next: Deck = { ...deck };
+  if (date) next.examDate = date;
+  else delete next.examDate;
+  await db.decks.put(next);
+}
+
+export interface LearnData {
+  deck: Deck;
+  cards: Card[];
+  states: Map<string, ReviewState>;
+  /** Heute begonnene neue Karten */
+  newToday: number;
+}
+
+/** Alles, was die Deck-Übersicht und die Lernmodi brauchen. */
+export async function loadLearnData(
+  deckId: string,
+  now: Date = new Date(),
+): Promise<LearnData | undefined> {
+  const deck = await db.decks.get(deckId);
+  if (!deck) return undefined;
+  const [cards, states, logsToday] = await Promise.all([
+    db.cards.where('deckId').equals(deckId).sortBy('order'),
+    db.states.where('deckId').equals(deckId).toArray(),
+    db.logs
+      .where('[deckId+day]')
+      .equals([deckId, dayNumber(now)])
+      .toArray(),
+  ]);
+  return {
+    deck,
+    cards,
+    states: new Map(states.map((s) => [s.cardKey, s])),
+    newToday: logsToday.filter((l) => l.wasNew).length,
+  };
 }
 
 export async function renameDeck(deckId: string, title: string): Promise<void> {
@@ -98,14 +142,19 @@ export async function recordReview(
   mode: StudyMode = 'karteikarten',
 ): Promise<ReviewState> {
   const today = dayNumber(now);
-  return db.transaction('rw', db.states, db.logs, async () => {
-    const prev = await db.states.get(card.key);
-    const next = schedule(prev ?? newState(today), rating, today);
+  return db.transaction('rw', db.decks, db.states, db.logs, async () => {
+    const [prev, deck] = await Promise.all([db.states.get(card.key), db.decks.get(card.deckId)]);
+    const exam = deck?.examDate ? dayOfIso(deck.examDate) : undefined;
+    const next = capForExam(schedule(prev ?? newState(today), rating, today), today, exam);
+    const correct = rating > 1;
     const state: ReviewState = {
       ...next,
       cardKey: card.key,
       deckId: card.deckId,
       lastReview: now.getTime(),
+      right: (prev?.right ?? 0) + (correct ? 1 : 0),
+      wrong: (prev?.wrong ?? 0) + (correct ? 0 : 1),
+      lastCorrect: correct,
     };
     await db.states.put(state);
     await db.logs.add({

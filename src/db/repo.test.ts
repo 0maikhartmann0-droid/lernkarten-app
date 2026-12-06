@@ -10,6 +10,7 @@ import {
   deleteCard,
   deleteDeck,
   listCards,
+  loadLearnData,
   loadQuizCards,
   loadSession,
   planImport,
@@ -18,6 +19,7 @@ import {
   recordReview,
   renameDeck,
   saveCard,
+  setExamDate,
 } from './repo';
 
 const NOW = new Date(2026, 9, 13, 8, 0);
@@ -269,5 +271,47 @@ describe('Re-Import des eigenen Exports', () => {
     expect((await planImport(same)).editedLost).toBe(0);
     const other = deckFile([{ id: 'a', front: 'Frage a', back: 'Alt' }, { id: 'b' }]);
     expect((await planImport(other)).editedLost).toBe(1);
+  });
+});
+
+describe('Lernmodi und Prüfungstermin', () => {
+  it('zählt richtig/falsch je Karte und begrenzt Abstände bis zur Prüfung', async () => {
+    await applyImport(deckFile([{ id: 'a' }]));
+    await setExamDate('test', '2026-10-25'); // 12 Tage nach NOW
+    const a = await card('a');
+    await recordReview(a, 1, NOW);
+    await recordReview(a, 3, NOW);
+    await recordReview(a, 4, TOMORROW);
+    const state = await db.states.get(a.key);
+    expect([state?.right, state?.wrong, state?.lastCorrect]).toEqual([2, 1, true]);
+    // ohne Termin wären es nach „Leicht“ mehr als 3 Tage; letzter Wiederholungstag ist der 23.10.
+    expect(state!.interval).toBeLessThanOrEqual(3);
+  });
+
+  it('behält den Prüfungstermin beim Re-Import und übernimmt deck.chapters', async () => {
+    await applyImport(deckFile([{ id: 'a' }]));
+    await setExamDate('test', '2026-12-18');
+    const result = validateDeck({
+      schema: 'lernkarten-deck/v1',
+      deck: { id: 'test', title: 'Testdeck', chapters: ['B', 'A'] },
+      cards: [{ id: 'a', type: 'basic', front: 'F', back: 'A', chapter: 'A' }],
+    });
+    if (!result.ok) throw new Error(result.errors.join('\n'));
+    await applyImport(result.value);
+    const deck = await db.decks.get('test');
+    expect([deck?.examDate, deck?.chapters]).toEqual(['2026-12-18', ['B', 'A']]);
+    await setExamDate('test', undefined);
+    expect((await db.decks.get('test'))?.examDate).toBeUndefined();
+  });
+
+  it('liefert Karten, Lernstände und heute begonnene neue Karten', async () => {
+    await applyImport(deckFile([{ id: 'a' }, { id: 'b' }]));
+    await recordReview(await card('b'), 3, NOW);
+    const data = await loadLearnData('test', NOW);
+    expect([data?.cards.map((c) => c.id), data?.states.size, data?.newToday]).toEqual([
+      ['a', 'b'],
+      1,
+      1,
+    ]);
   });
 });

@@ -19,7 +19,10 @@ export interface Group {
  * Teilt Karten in Gruppen von etwa GROUP_SIZE. Kapitel werden nicht gemischt, und statt eines
  * winzigen Rests werden die Gruppen gleichmäßig groß, höchstens MAX_GROUP_SIZE (14 Karten: 7 + 7).
  */
-export function splitIntoGroups(cards: readonly Card[]): Group[] {
+export function splitIntoGroups(
+  cards: readonly Card[],
+  chapterOrder: readonly string[] = [],
+): Group[] {
   const chapters = new Map<string | undefined, Card[]>();
   for (const card of [...cards].sort((a, b) => a.order - b.order)) {
     const list = chapters.get(card.chapter);
@@ -27,8 +30,14 @@ export function splitIntoGroups(cards: readonly Card[]): Group[] {
     else chapters.set(card.chapter, [card]);
   }
 
+  // Kapitel in der gewünschten Reihenfolge (deck.chapters), sonst in der Reihenfolge der Karten
+  const rank = (name: string | undefined) => {
+    const i = chapterOrder.indexOf(name?.trim() ?? '');
+    return i === -1 ? chapterOrder.length : i;
+  };
+  const ordered = [...chapters].sort(([a], [b]) => rank(a) - rank(b));
   const groups: Group[] = [];
-  for (const [chapter, list] of chapters) {
+  for (const [chapter, list] of ordered) {
     const count = Math.max(
       Math.round(list.length / GROUP_SIZE),
       Math.ceil(list.length / MAX_GROUP_SIZE),
@@ -81,6 +90,15 @@ export interface Round {
   cycle: Item[];
   /** Falsch Getipptes in Folge je Karte */
   misses: ReadonlyMap<string, number>;
+  /** Wiederholung: von Anfang an nur abrufen, keine Auswahlrunde vorweg */
+  review?: boolean;
+}
+
+/** Kurzer Name der Runde für die Anzeige oben: Auswahl, Tippen, Wiederholung, Hilfe. */
+export function roundLabel(round: Round): string {
+  if (round.stage === 'hilfe') return 'Hilfe';
+  if (round.stage === 'auswahl') return 'Auswahl';
+  return round.review ? 'Wiederholung' : 'Tippen';
 }
 
 export function planItem(card: Card, deckCards: readonly Card[], random: () => number): Item {
@@ -122,6 +140,19 @@ export function startRounds(cycle: Item[]): Round | null {
 }
 
 /**
+ * Wiederholung: Karten werden gleich abgerufen (eingetippt bzw. selbst bewertet). Karten ohne
+ * Tippfrage (Richtig/Falsch, Multiple Choice mit langer Antwort) kommen mit ihrer Auswahl dran.
+ */
+export function startRetrieval(cycle: Item[]): Round | null {
+  const items = cycle.flatMap((i): Item[] => {
+    if (i.type) return [i];
+    return i.choose ? [{ ...i, type: i.choose, choose: null }] : [];
+  });
+  const round = typingRound(items, new Map());
+  return round && { ...round, review: true };
+}
+
+/**
  * Was auf eine Runde folgt:
  * - Falsches aus einer Auswahl (auch der Hilfe) kommt gleich noch einmal als Auswahl.
  * - Falsch Getipptes kommt am Ende der Tipprunde noch einmal zum Tippen.
@@ -129,6 +160,11 @@ export function startRounds(cycle: Item[]): Round | null {
  *   danach wird sie wieder getippt; der Zähler beginnt dann von vorn.
  */
 export function nextRound(round: Round, wrongKeys: ReadonlySet<string>): Round | null {
+  const next = followingRound(round, wrongKeys);
+  return next && round.review ? { ...next, review: true } : next;
+}
+
+function followingRound(round: Round, wrongKeys: ReadonlySet<string>): Round | null {
   const wrong = round.items.filter((i) => wrongKeys.has(i.card.key));
   if (round.stage === 'tippen') {
     if (wrong.length === 0) return null;

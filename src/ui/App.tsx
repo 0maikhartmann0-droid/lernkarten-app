@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { CardEditor } from './CardEditor';
 import { Cards } from './Cards';
 import { DeckList } from './DeckList';
-import { Groups } from './Groups';
+import { DeckHome } from './DeckHome';
 import { Quiz } from './Quiz';
 import { PrintView } from './PrintView';
 import { parseHash } from './routes';
@@ -59,7 +59,7 @@ function Shell() {
       <main>
         {route.name === 'decks' && <DeckList />}
         {route.name === 'study' && <Study key={route.deckId} deckId={route.deckId} />}
-        {route.name === 'groups' && <Groups key={route.deckId} deckId={route.deckId} />}
+        {route.name === 'deck' && <DeckHome key={route.deckId} deckId={route.deckId} />}
         {route.name === 'stats' && <Stats deckId={route.deckId} />}
         {route.name === 'quiz' && <Quiz key={route.deckId ?? ''} deckId={route.deckId} />}
         {route.name === 'cards' && <Cards key={route.deckId ?? ''} deckId={route.deckId} />}

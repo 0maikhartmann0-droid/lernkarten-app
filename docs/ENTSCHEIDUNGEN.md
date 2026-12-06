@@ -90,6 +90,15 @@ Im Lernmodus werden alle fünf Kartentypen als Karteikarte gelernt (Frage → au
 - **Git-Repository** öffentlich auf GitHub (seit 16.10.2026), damit GitHub Pages kostenlos nutzbar ist. Enthalten sind nur Code, Doku und das Beispieldeck – keine eigenen Decks oder Lernstände.
 - **Projektordner** `C:\KI-Bot\lernkarten-app` statt im OneDrive-Ordner der Technikerschule: `node_modules` (zehntausende Dateien) gehört nicht in die Cloud-Synchronisation.
 
+## Lernmodi, Kapitel, Prüfungstermin (06.12.2026)
+
+- **Eine Deck-Seite statt Gruppenliste:** Deck → Lernen zeigt Stand, Lernmodus, Prüfungstermin und Kapitel. Die 10er-Gruppen bleiben die Lerneinheit für neue Karten, werden aber nicht mehr einzeln aufgelistet.
+- **Langfristig lernen** wiederholt Fälliges gemischt über alle Kapitel (Interleaving) und nur als Abruf (Eintippen/Selbstbewertung), weil Wiedererkennen beim Multiple Choice leichter ist als Abrufen. Neue Karten kommen kapitelweise, weil neue Inhalte im Zusammenhang leichter zu verstehen sind.
+- **Prüfungstermin** bleibt auf dem Gerät (nicht in der Deck-Datei). Abstände nach SM-2 werden auf ein Drittel der Restzeit bis zum letzten Wiederholungstag begrenzt (Tag vor dem Abschlusstest). So kommt jede Karte noch etwa dreimal. Nach dem Termin gilt wieder reines SM-2.
+- **Gelernt / Sicher:** Gelernt = zuletzt richtig (reps ≥ 1), Sicher = mindestens zweimal in Folge richtig (reps ≥ 2). Da eine richtige Antwort am selben Tag die Planung nicht weiter verschiebt, heißt das: an verschiedenen Tagen.
+- **Schwachstelle** = zuletzt falsch oder seit 21 Tagen nicht abgefragt.
+- **Zählung richtig/falsch** je Karte (`right`, `wrong`, `lastCorrect` am Lernstand) beginnt mit diesem Stand; ältere Antworten sind nur im Protokoll.
+
 ## Lernen in Gruppen
 
 - **Gruppengröße** etwa 10, höchstens 12; kein winziger Rest. Kapitel werden nicht gemischt.

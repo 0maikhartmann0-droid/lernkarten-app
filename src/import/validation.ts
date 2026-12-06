@@ -10,6 +10,7 @@ export interface DeckMeta {
   subject: string;
   created: string;
   source?: string;
+  chapters?: string[];
 }
 
 export interface ValidDeck {
@@ -97,6 +98,14 @@ function readDeck(raw: unknown, errors: string[], today: Date): DeckMeta | undef
   const subject = optionalText(raw, 'subject', 'Deck', errors);
   const created = optionalText(raw, 'created', 'Deck', errors);
   const source = optionalText(raw, 'source', 'Deck', errors);
+  let chapters: string[] | undefined;
+  if (raw.chapters !== undefined && raw.chapters !== null) {
+    if (!Array.isArray(raw.chapters) || raw.chapters.some((c) => typeof c !== 'string')) {
+      errors.push('Deck: Feld "chapters" muss eine Liste von Kapitelnamen (Texten) sein.');
+    } else {
+      chapters = [...new Set((raw.chapters as string[]).map((c) => c.trim()).filter(Boolean))];
+    }
+  }
   if (errors.length > before || !isText(raw.id) || !isText(raw.title)) return undefined;
 
   const deck: DeckMeta = {
@@ -106,6 +115,7 @@ function readDeck(raw: unknown, errors: string[], today: Date): DeckMeta | undef
     created: created ?? isoDate(today),
   };
   if (source) deck.source = source;
+  if (chapters && chapters.length > 0) deck.chapters = chapters;
   return deck;
 }
 

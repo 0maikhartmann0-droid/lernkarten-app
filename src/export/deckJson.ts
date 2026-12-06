@@ -27,13 +27,14 @@ export function sameContent(a: CardContent, b: CardContent): boolean {
 
 /** Deck als Datei im Format "lernkarten-deck/v1" – lässt sich unverändert wieder importieren. */
 export function toDeckFile(deck: Deck, cards: readonly Card[]) {
-  const meta: Record<string, string> = {
+  const meta: Record<string, string | string[]> = {
     id: deck.id,
     title: deck.title,
     subject: deck.subject,
     created: deck.created,
   };
   if (deck.source) meta.source = deck.source;
+  if (deck.chapters?.length) meta.chapters = deck.chapters;
   return {
     schema: SCHEMA_ID,
     deck: meta,

@@ -1,4 +1,5 @@
 import { QUIZ_MODES, type QuizMode } from '../modes/quiz';
+import { isLearnMode, type LearnMode } from '../modes/sessions';
 
 export type Theme = 'auto' | 'light' | 'dark';
 
@@ -17,6 +18,8 @@ export interface Settings {
   trainMode: boolean;
   /** Zeitpunkt des letzten Backups (ms), 0 = noch nie */
   lastBackup: number;
+  /** Vorgewählter Lernmodus beim Start eines Decks */
+  learnMode: LearnMode;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   typoTolerance: true,
   trainMode: false,
   lastBackup: 0,
+  learnMode: 'langfristig',
 };
 
 // Der Schlüssel wird auch vom Inline-Skript in index.html gelesen.
@@ -49,6 +53,7 @@ export function loadSettings(): Settings {
       typoTolerance: stored.typoTolerance !== false,
       trainMode: stored.trainMode === true,
       lastBackup: typeof stored.lastBackup === 'number' ? stored.lastBackup : 0,
+      learnMode: isLearnMode(stored.learnMode) ? stored.learnMode : DEFAULT_SETTINGS.learnMode,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

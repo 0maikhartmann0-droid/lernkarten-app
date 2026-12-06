@@ -32,8 +32,10 @@ interface Props {
   typoTolerance: boolean;
   record: (card: Card, correct: boolean) => Promise<boolean>;
   onFinish: (answers: QuizAnswer[]) => void;
-  /** Beschriftung oben, Standard: "Frage 1 von 10" */
-  title?: (index: number, total: number) => string;
+  /** Art der Runde (Auswahl, Tippen, Wiederholung, Hilfe); ohne: "Frage 1 von 10" */
+  stage?: string;
+  /** Kleine Zeile unter der Leiste, z. B. "Gruppe 2 · Statik" */
+  heading?: string;
   /** Button nach der letzten Frage */
   finishLabel?: string;
   /** "Beenden"; Standard: Auswertung der bisherigen Antworten */
@@ -43,7 +45,7 @@ interface Props {
 
 export function QuizRunner(props: Props) {
   const { questions, seconds, typoTolerance, record, onFinish } = props;
-  const { title, finishLabel = 'Zur Auswertung', onQuit, selfHint } = props;
+  const { stage, heading, finishLabel = 'Zur Auswertung', onQuit, selfHint } = props;
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<QuizAnswer[]>([]);
   const [check, setCheck] = useState<Check | null>(null);
@@ -201,20 +203,39 @@ export function QuizRunner(props: Props) {
   if (!question) return null;
 
   const score = answers.filter((a) => a.correct).length;
+  const total = questions.length;
   const explain = question.card.explain;
+  const share = (n: number) => `${(n / total) * 100}%`;
 
   return (
     <section class="quiz">
-      <div class="study-top">
+      <div class="study-top quiz-top">
         <span class="study-title">
-          {title ? title(index, questions.length) : `Frage ${index + 1} von ${questions.length}`}
+          {stage && <span class="stage">{stage}</span>}
+          {stage ? `${index + 1}/${total}` : `Frage ${index + 1} von ${total}`}
         </span>
-        <span class="muted">{score} richtig</span>
         <TrainToggle />
         <button class="btn quiet" type="button" onClick={onQuit ?? (() => onFinish(answers))}>
           Beenden
         </button>
       </div>
+      <div
+        class="round-progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={answers.length}
+        aria-label={`${answers.length} von ${total} beantwortet, ${score} richtig`}
+      >
+        <span class="ok" style={{ width: share(score) }} />
+        <span class="bad" style={{ width: share(answers.length - score) }} />
+      </div>
+      <p class="run-heading muted small">
+        <span>{heading}</span>
+        <span class="score">
+          {answers.length} beantwortet · {score} richtig
+        </span>
+      </p>
       {seconds > 0 && (
         <div class={`timer ${left <= 5 ? 'urgent' : ''}`} aria-label={`Noch ${left} Sekunden`}>
           <span style={{ width: `${(left / seconds) * 100}%` }} />

@@ -16,6 +16,10 @@ export interface Deck {
   updatedAt: number;
   /** In der App umbenannt – ein Re-Import überschreibt den Titel dann nicht. */
   renamed?: boolean;
+  /** Kapitelnamen in Lernreihenfolge (aus der Deck-Datei) */
+  chapters?: string[];
+  /** Prüfungstermin JJJJ-MM-TT – nur auf dem Gerät, nicht Teil der Deck-Datei */
+  examDate?: string;
 }
 
 /** Karteninhalt, wie er im Deck-JSON steht. */
@@ -49,6 +53,11 @@ export interface ReviewState extends SrsState {
   cardKey: string;
   deckId: string;
   lastReview: number;
+  /** Wie oft richtig bzw. falsch beantwortet (seit 06.12.2026 gezählt) */
+  right?: number;
+  wrong?: number;
+  /** Letzte Antwort richtig? */
+  lastCorrect?: boolean;
 }
 
 export interface ReviewLog {

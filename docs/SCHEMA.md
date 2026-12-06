@@ -12,21 +12,23 @@ Ein Deck ist eine einzelne JSON-Datei (UTF-8, Endung `.json`). Eine vollständig
     "title": "Bauphysik – Schallschutz",
     "subject": "Bauphysik",
     "created": "2026-10-13",
-    "source": "Lernfortschritt - Bauphysik.md, Abschnitt 2026-10-13"
+    "source": "Lernfortschritt - Bauphysik.md, Abschnitt 2026-10-13",
+    "chapters": ["Grundlagen", "Luftschall", "Trittschall"]
   },
   "cards": [{ "id": "c001", "type": "basic", "front": "Frage?", "back": "Antwort." }]
 }
 ```
 
-| Feld           | Pflicht | Bedeutung                                                                                |
-| -------------- | ------- | ---------------------------------------------------------------------------------------- |
-| `schema`       | ja      | Immer genau `"lernkarten-deck/v1"`.                                                      |
-| `deck.id`      | ja      | Eindeutiger, dauerhafter Name des Decks. Gleiche `id` = dasselbe Deck (siehe Re-Import). |
-| `deck.title`   | ja      | Anzeigename.                                                                             |
-| `deck.subject` | nein    | Fach, z. B. `"Bauphysik"`. Sortiert die Deckliste.                                       |
-| `deck.created` | nein    | Datum `JJJJ-MM-TT`. Fehlt es, wird das Importdatum eingetragen.                          |
-| `deck.source`  | nein    | Woher die Inhalte stammen.                                                               |
-| `cards`        | ja      | Liste mit mindestens einer Karte.                                                        |
+| Feld            | Pflicht | Bedeutung                                                                                |
+| --------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `schema`        | ja      | Immer genau `"lernkarten-deck/v1"`.                                                      |
+| `deck.id`       | ja      | Eindeutiger, dauerhafter Name des Decks. Gleiche `id` = dasselbe Deck (siehe Re-Import). |
+| `deck.title`    | ja      | Anzeigename.                                                                             |
+| `deck.subject`  | nein    | Fach, z. B. `"Bauphysik"`. Sortiert die Deckliste.                                       |
+| `deck.created`  | nein    | Datum `JJJJ-MM-TT`. Fehlt es, wird das Importdatum eingetragen.                          |
+| `deck.source`   | nein    | Woher die Inhalte stammen.                                                               |
+| `deck.chapters` | nein    | Kapitelnamen in Lernreihenfolge, passend zu `chapter` an den Karten (seit 06.12.2026).   |
+| `cards`         | ja      | Liste mit mindestens einer Karte.                                                        |
 
 ## Kartentypen
 
@@ -52,7 +54,7 @@ Jede Karte braucht `type` und `front`. Was dazukommt, hängt vom Typ ab:
 
 Zwei weitere optionale Felder steuern das Lernen:
 
-- `chapter`: Kapitelname, z. B. `"HOAI"`. Beim Lernen in 10er-Gruppen werden Kapitel nicht gemischt; die Reihenfolge ergibt sich aus der ersten Karte jedes Kapitels.
+- `chapter`: Kapitelname, z. B. `"HOAI"`. Die Deck-Seite zeigt je Kapitel Fortschritt und Status; beim Lernen in 10er-Gruppen werden Kapitel nicht gemischt. Die Reihenfolge legt `deck.chapters` fest; Kapitel, die dort fehlen, folgen in der Reihenfolge ihrer ersten Karte, Karten ohne Kapitel zuletzt.
 - `distractors`: nur bei `basic` und `typed`. Liste falscher Antworten für Multiple Choice, am besten drei, in Art und Länge wie `back`. Ab zwei Einträgen nutzt die App nur diese; sonst sucht sie ähnliche Antworten aus dem Deck.
 
 ```json

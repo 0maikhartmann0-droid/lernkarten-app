@@ -31,7 +31,7 @@ Gib ausschließlich eine einzige JSON-Datei im Format "lernkarten-deck/v1" aus �
 - "tf": { "id", "type", "front": Aussage, "answer": true oder false, "explain" }
 - "cloze": { "id", "type", "front": "Satz mit {{c1::Lücke}}" } – höchstens zwei Lücken pro Karte.
 - "typed": { "id", "type", "front", "back" } – nur wenn die Antwort ein einzelnes Wort, eine Zahl mit Einheit oder ein Formelzeichen ist.
-Optional bei jeder Karte: "tags": ["kleinbuchstaben-ohne-leerzeichen"], "source": "Folie/Abschnitt", "explain": "kurze Begründung", "chapter": "Kapitelname".
+Optional bei jeder Karte: "tags": ["kleinbuchstaben-ohne-leerzeichen"], "source": "Folie/Abschnitt", "explain": "kurze Begründung", "chapter": "Kapitelname". Bei Kapiteln im Deck zusätzlich "deck.chapters": ["Kapitel 1", "Kapitel 2", …] in Lernreihenfolge.
 Bei "basic" und "typed" immer: "distractors": [3 falsche Antworten] für Multiple Choice – gleiche Art, Einheit und ähnliche Länge wie "back", typische Verwechslungen, eindeutig falsch.
 
 ## Regeln für den Inhalt

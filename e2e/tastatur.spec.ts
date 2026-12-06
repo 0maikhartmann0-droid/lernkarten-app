@@ -40,8 +40,9 @@ test('eine Gruppe nur mit der Tastatur lernen', async ({ page }) => {
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(deck)),
   });
-  await page.getByRole('link', { name: '10er-Gruppen' }).click();
-  await page.getByRole('button', { name: 'Weiter mit Gruppe 1' }).click();
+  await page.getByRole('link', { name: 'Lernen', exact: true }).click();
+  await page.getByLabel(/Schnelllernen/).check();
+  await page.getByRole('button', { name: 'Schnelllernen: starten' }).click();
 
   // Auswahl: Taste 1–4 bzw. A–D, dann Enter = Weiter
   for (let i = 0; i < 7; i++) {
